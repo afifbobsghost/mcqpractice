@@ -1,0 +1,3604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exam Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: upbeat study coach — bright, quick, rewarding, never childish
+IDEA: an arcade flashcard deck; every question is a card you clear for XP
+PICTURE: the live question card itself, big, with chunky glowing answer tiles
+COLOUR/TYPE: electric blue, highlighter yellow, green/coral feedback; Lexend throughout
+LAYOUT: one centred column ≤680px, action button docked at thumb height on phones
+*/
+:root{color-scheme:light;--bg:#fff;--ink:#14162e;--mut:#5d6283;--card:#fff;--line:#e2e5f4;--soft:#f1f3ff;
+--brand:#2f45ff;--brand2:#1a28c2;--hi:#ffd23f;--ok:#0e9a55;--okbg:#e2f8eb;--bad:#e5484d;--badbg:#fdeaea;--sh:rgba(20,22,46,.08)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0d0f1e;--ink:#eef0ff;--mut:#a3a8cc;--card:#171a31;--line:#2b2f52;--soft:#1f2342;--brand:#5b6cff;--brand2:#3443d6;--ok:#34d17f;--okbg:#10331f;--bad:#ff6b70;--badbg:#3a161a;--sh:rgba(0,0,0,.35)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0d0f1e;--ink:#eef0ff;--mut:#a3a8cc;--card:#171a31;--line:#2b2f52;--soft:#1f2342;--brand:#5b6cff;--brand2:#3443d6;--ok:#34d17f;--okbg:#10331f;--bad:#ff6b70;--badbg:#3a161a;--sh:rgba(0,0,0,.35)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-left))}
+.wrap2{max-width:680px;margin:0 auto;padding:0 16px}
+.view{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+/* hero */
+.hero{background:var(--brand);color:#fff;padding:max(28px,env(safe-area-inset-top)) 0 84px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-40px;width:260px;height:260px;border-radius:50%;background:var(--hi);opacity:.95;transform:rotate(12deg)}
+.hero .wrap{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-bottom:22px}
+.brand svg{width:34px;height:34px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.06;margin:0 0 12px;font-weight:800;text-wrap:balance;letter-spacing:-.02em;max-width:15ch}
+.hero p{margin:0;max-width:46ch;opacity:.92;font-size:17px}
+main.wrap{margin-top:-56px;position:relative;z-index:2;padding-bottom:48px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 10px 30px var(--sh)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:28px 16px;border:2.5px dashed var(--line);border-radius:18px;cursor:pointer;transition:.2s;background:var(--soft)}
+.drop svg{width:44px;height:44px;color:var(--brand);margin-bottom:6px;transition:transform .3s}
+.drop:hover svg,.drop.over svg{transform:translateY(-4px) scale(1.08)}
+.drop.over{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+.drop b{font-size:18px}.drop span{color:var(--mut);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1 1 140px}
+textarea{width:100%;min-height:180px;margin-top:12px;border:2px solid var(--line);border-radius:14px;padding:12px;font:15px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus{border-color:var(--brand);outline:none}
+.tabs{display:flex;background:var(--soft);border-radius:16px;padding:4px;margin-bottom:16px;gap:4px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:700;color:var(--mut);transition:background .2s,color .2s}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px var(--sh)}
+.note{font-size:14px;color:var(--mut);margin:12px 0 0}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:0}
+.err:empty{display:none}
+/* buttons */
+.btn{min-height:50px;border:0;border-radius:16px;padding:12px 18px;font-weight:700;font-size:16px;transition:transform .08s,box-shadow .08s,background .2s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.primary{background:var(--brand);color:#fff;box-shadow:0 5px 0 var(--brand2)}
+.primary:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--brand2)}
+.primary:disabled{background:var(--line);color:var(--mut);box-shadow:0 5px 0 color-mix(in srgb,var(--line) 70%,#000);cursor:default}
+.primary.go{background:var(--ok);box-shadow:0 5px 0 color-mix(in srgb,var(--ok) 65%,#000)}
+.alt{background:var(--hi);color:#1b1b1b;box-shadow:0 5px 0 #c99a00}
+.alt:active{transform:translateY(4px);box-shadow:0 1px 0 #c99a00}
+.ghost{background:var(--soft);border:2px solid var(--line)}
+.ghost:active{transform:scale(.97)}
+.big{width:100%;min-height:58px;font-size:18px}
+/* bank */
+.bh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.lbl{font-size:13px;color:var(--mut);font-weight:600;margin:16px 0 8px}.bh .lbl{margin:0 0 2px}
+.bh h2{margin:0;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.count{text-align:right;font-weight:800;font-size:40px;line-height:1;color:var(--brand)}.count small{display:block;font-size:13px;font-weight:600;color:var(--mut)}
+.mix{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{background:var(--soft);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600}
+.pill.y{background:var(--hi);color:#1b1b1b}
+details.warn{margin-top:12px;font-size:14px;color:var(--mut)}details.warn summary{cursor:pointer;font-weight:600;color:var(--bad)}
+details.warn li{overflow-wrap:anywhere}
+.tgs{display:grid;gap:2px;margin-top:8px}
+.tg{display:flex;align-items:center;gap:12px;min-height:46px;cursor:pointer;font-weight:500}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.sw{flex:none;width:46px;height:28px;border-radius:99px;background:var(--line);position:relative;transition:background .2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.tg input:checked+.sw{background:var(--brand)}.tg input:checked+.sw:after{transform:translateX(18px)}
+.tg input:focus-visible+.sw{outline:3px solid var(--hi);outline-offset:2px}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.seg button{flex:1 1 60px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700}
+.seg button.on{border-color:var(--brand);background:var(--brand);color:#fff}
+.stack2{display:grid;gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.chips button{min-height:42px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:0 14px;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s,transform .1s}
+.chips button:active{transform:scale(.95)}.chips button small{font-weight:600;color:var(--mut);font-size:12px}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}.chips button.on small{color:rgba(255,255,255,.8)}
+details.fmt summary{cursor:pointer;font-weight:700;font-size:17px;min-height:30px}
+details.fmt ul{padding-left:20px;margin:12px 0}details.fmt li{margin:4px 0}
+pre{overflow-x:auto;background:var(--soft);border-radius:12px;padding:14px;font:13.5px/1.55 ui-monospace,Menlo,monospace;margin:0}
+.fine{font-size:13px;color:var(--mut);text-align:center;margin-top:20px}
+/* quiz */
+.qtop{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 0 10px}
+.qtop .wrap2{display:flex;align-items:center;gap:12px}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;color:var(--mut);flex:none}
+.x svg{width:22px;height:22px}
+.bar{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),#7be3a6);transition:width .6s cubic-bezier(.3,1.4,.5,1);position:relative;min-width:16px}
+.bar i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:9px;background:rgba(255,255,255,.45)}
+.streak{display:flex;align-items:center;gap:2px;font-weight:800;font-size:18px;color:var(--mut);flex:none;min-width:52px}
+.streak svg{width:28px;height:28px;fill:var(--line);transition:fill .3s}
+.streak.on{color:#ff8a00}.streak.on svg{fill:url(#fl);animation:flick 1.2s ease-in-out infinite}
+.streak.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+.streak.out svg{animation:out .6s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-weight:600;font-size:14px;margin:6px 2px 10px}
+.xp{color:var(--brand);font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px 18px;box-shadow:0 12px 34px var(--sh);margin-bottom:120px}
+.card.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.card.shake{animation:shake .45s}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.tag.m{background:var(--hi);color:#1b1b1b}
+.qt{font-size:clamp(19px,4.6vw,23px);line-height:1.38;margin:12px 0 18px;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:58px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--card);box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s,border-color .15s,background .15s;animation:rise .4s var(--d) both cubic-bezier(.2,.8,.2,1)}
+.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.key{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--soft);color:var(--mut);transition:.2s}
+.opt.multi .key{border-radius:8px}
+.tx{flex:1;overflow-wrap:anywhere;font-size:16.5px;line-height:1.4}
+.mk{flex:none;font-size:12px;font-weight:800}.mk svg{width:24px;height:24px;display:block}
+.opt.sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 9%,var(--card));box-shadow:0 4px 0 var(--brand)}
+.opt.sel .key{background:var(--brand);color:#fff}
+.opt:disabled{cursor:default;color:inherit}
+.opt.ok{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.opt.ok .key{background:var(--ok);color:#fff}.opt.ok .mk{color:var(--ok)}
+.opt.bad{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad);animation:shake .45s}
+.opt.bad .key{background:var(--bad);color:#fff}.opt.bad .mk{color:var(--bad)}
+.opt.miss{border-color:var(--ok);border-style:dashed;box-shadow:none}.opt.miss .mk{color:var(--ok);background:var(--okbg);padding:3px 8px;border-radius:99px}
+.opt.dim{opacity:.5;box-shadow:none}
+.fb{display:none;margin-top:16px;padding:14px 16px;border-radius:16px;font-size:15.5px}
+.fb.show{display:block;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+.fb.good{background:var(--okbg)}.fb.nope{background:var(--badbg)}
+.fb b{display:block;font-size:18px;margin-bottom:2px}.fb.good b{color:var(--ok)}.fb.nope b{color:var(--bad)}
+.fb p{margin:8px 0 0}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:18px 0 max(16px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.hint{text-align:center;font-size:12.5px;color:var(--mut);margin-top:10px}
+@media(hover:none){.hint{display:none}}
+.lbh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.lbh h2{margin:0;font-size:22px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--ok)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.6s infinite}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--soft);border:2px solid transparent;animation:rise .4s both;animation-delay:calc(var(--i)*50ms)}
+.lb li.me{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card))}
+.rk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--mut)}
+.t1 .rk{background:#ffd23f;color:#5a4300;box-shadow:0 0 0 4px rgba(255,210,63,.3)}.t2 .rk{background:#d5dae8;color:#3c4257}.t3 .rk{background:#f0a46b;color:#5b2c07}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:hsl(var(--h) 70% 52%)}
+.av.big{width:52px;height:52px;font-size:22px}
+.lb .nm,.pl .nm{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.nm b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{color:var(--mut);font-size:13px}
+.nm em{font-style:normal;font-size:11px;font-weight:800;background:var(--brand);color:#fff;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.sc{flex:none;font-weight:800;font-size:20px;white-space:nowrap;text-align:right;line-height:1.1}.sc small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.stk{flex:none;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:2px;font-weight:800;font-size:18px;color:#ff8a00;text-align:center;line-height:1.1}
+.stk svg{width:20px;height:20px;fill:url(#fl)}
+.stk small{grid-column:1/-1;font-size:11px;font-weight:600;color:var(--mut)}
+@media(max-width:400px){.stk small{display:none}.lb li{gap:9px}}
+.lbmsg{color:var(--mut);margin:6px 0;display:flex;align-items:center;gap:10px}
+.dots{display:inline-flex;gap:4px}.dots i{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:bump 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.pl{display:flex;align-items:center;gap:14px}
+.rkchip{flex:none;background:var(--hi);color:#1b1b1b;font-weight:800;border-radius:12px;padding:6px 10px;font-size:16px}
+.lnk{border:0;background:none;color:var(--brand);font-weight:700;min-height:44px;padding:0 4px;flex:none}
+.nickf label{font-weight:700;display:block}.nickf .row{margin-top:8px}.nickf .row>.btn{flex:0 0 auto}
+.nickf input{flex:1 1 160px;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font:16px Lexend,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.nickf input:focus{border-color:var(--brand);outline:none}
+.rankcard{margin:0 0 22px;padding:16px;border-radius:18px;background:var(--hi);color:#1b1b1b;font-weight:700;font-size:17px;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.rankcard:empty{display:none}.rankcard small{display:block;font-weight:500;font-size:14px;margin-top:2px}
+.rankcard.plain{background:var(--soft);color:var(--ink)}
+.lbmini{text-align:left;margin-bottom:28px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+/* results */
+.res{padding:max(28px,env(safe-area-inset-top)) 0 48px;text-align:center}
+.ring{position:relative;width:200px;height:200px;margin:8px auto 18px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+.trk{stroke:var(--line)}.val{stroke:var(--ok);stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)}
+.pc{position:absolute;inset:0;display:grid;place-content:center;font-weight:800}
+.pc b{font-size:56px;line-height:1}.pc span{font-size:15px;color:var(--mut)}
+.res h1{margin:0 auto 6px;max-width:none}
+.sub{color:var(--mut);margin:0 0 22px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.stats div{background:var(--soft);border-radius:16px;padding:14px 6px;animation:rise .5s both;animation-delay:calc(var(--i)*90ms + .3s)}
+.stats b{display:block;font-size:24px;font-weight:800;white-space:nowrap}.stats span{font-size:12.5px;color:var(--mut);font-weight:600}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.acts{display:grid;gap:12px;margin-bottom:28px}
+.rev{text-align:left;padding:0;margin:0;list-style:none;display:grid;gap:12px}
+.rev>li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.rq{font-weight:600;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.rev ul{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rev ul li{padding:8px 12px;border-radius:10px;background:var(--soft);font-size:15px;overflow-wrap:anywhere}
+.rev ul li.c{background:var(--okbg);color:var(--ok);font-weight:600}
+.rev ul li.y{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.rev .ex{font-size:14.5px;color:var(--mut);margin:10px 0 0}
+.res h3{text-align:left;font-size:20px;margin:0 0 12px}
+/* fx */
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.float{position:fixed;z-index:51;pointer-events:none;font-weight:800;font-size:22px;color:var(--ok);text-shadow:0 2px 0 var(--card);animation:floatUp 1s ease-out forwards;transform:translateX(-50%)}
+.combo{position:fixed;left:50%;top:38%;z-index:52;pointer-events:none;background:var(--hi);color:#1b1b1b;font-weight:800;font-size:clamp(30px,8vw,48px);padding:10px 26px;border-radius:20px;box-shadow:0 8px 0 #c99a00,0 20px 40px rgba(0,0,0,.25);white-space:nowrap;animation:combo 1.4s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@keyframes flick{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.12) rotate(3deg)}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes out{0%{transform:scale(1)}50%{transform:scale(.6) translateY(4px);opacity:.4}100%{transform:scale(1)}}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0) scale(.8)}20%{transform:translate(-50%,-14px) scale(1.15)}to{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+@keyframes combo{0%{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1.12) rotate(-4deg);opacity:1}40%{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}80%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-90%) scale(.9) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff4d00"/><stop offset=".6" stop-color="#ff9500"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs></svg>
+<script type="text/plain" id="qs" data-name="MEC325 Final Study Bank">
+## Chapter 1 — Introduction to Human Factors and Ergonomics
+
+1. The goal of safety in HFE is assessed by comparing:
+A. Performance requirements with performance limitations
+B. Worker satisfaction with organizational policies
+C. Machine output with quality standards
+D. Operator capabilities with task demands
+Answer: D
+Explanation: Textbook review (qualified): D; A also expresses the textbook comparison. D is appropriate, but A is also defensible: the text explicitly compares performance requirements with operator limitations. The single-answer choices overlap.
+
+2. When analyzing a system, the system inputs include any mass, energy, or information flow that
+A. Are chosen by the users of the system during use
+B. Are ignored by the system
+C. Are only necessary for the users to use the system
+D. Are transformed by the system
+Answer: D
+
+3. When performing systems analysis of an electric bicycle, which of the following is not a reasonable system input?
+A. Wind
+B. The mass of the human user of the vehicle
+C. The cost of electricity
+D. Electricity to charge the battery
+Answer: C
+
+4. Professor Salustri analogized the systems perspective on an intervention with the formula y equals f of x. Which of the following statements best equates to this formula?
+A. Revenue equals intervention capital
+B. System inputs equals intervention system outputs
+C. System outputs equals intervention system inputs
+D. Intervention equals design raw materials
+Answer: C
+
+5. Designers concern themselves with the system inputs and outputs:
+A. that are easy to use for marketing purposes.
+B. that are only beneficial to the system's performance.
+C. that are either beneficial or detrimental to the system's performance.
+D. that the designers decide are relevant to their goals.
+Answer: C
+
+6. What is the primary reason for implementing ergonomics in many industries?
+A. To comply with safety legislation
+B. To improve worker productivity and satisfaction
+C. To reduce back injuries in workers
+D. To reduce high insurance premiums
+Answer: B
+
+7. What are the goal(s) of ergonomics as specified by the international ergonomics association?
+A. Safety and efficiency
+B. Improved performance and sales
+C. Performance and wellbeing
+D. Improved total system functioning
+E. Speed and accuracy
+Answer: C
+
+8. According to the International Ergonomics Association, what are the goals of HFE?
+A. Human well-being and overall system performance.
+B. Maximizing production output regardless of safety
+C. Improving profits without measuring performance
+D. Eliminating human participation from all processes
+Answer: A
+
+9. When building a system diagram of a powered machine that will consume gasoline during operation, we represent the flow into the machine of gasoline as a flow of:
+A. Energy
+B. Mass
+C. Information
+D. Pollution
+Answer: A
+Explanation: The study bank marks this answer as provisional. Textbook review (ambiguous): Cannot certify A vs B. Gasoline crosses a boundary as material and carries chemical energy. The correct diagram label depends on the course’s flow convention; Helander does not settle this item.
+
+10. Which of the following things is NOT a system?
+A. A person driving a car
+B. A drop of engine lubricant that has leaked outside the engine
+C. An autonomous car, deactivated and parked
+D. A bottle of pop in a backpack hanging on a chair
+Answer: B
+Explanation: The study bank marks this answer as provisional. Textbook review (ambiguous): No unique textbook answer. A system depends on the chosen boundary and purpose. A leaked lubricant drop can itself be studied as a system; the textbook does not establish the bank’s categorical exclusion.
+
+11. What is the primary purpose of human factors and ergonomics in Helander?
+A. Describe behavior only
+B. Design systems for human abilities and limitations
+C. Maximize machine speed regardless of users
+D. Eliminate the need for human operators
+Answer: B
+
+12. A user sees a machine status display, decides on an action, activates a control, and sees updated status. What does this describe?
+A. One-way information transfer
+B. Human–machine interaction feedback loop
+C. Material-handling cycle
+D. Measurement calibration
+Answer: B
+
+13. Which paired objectives are in the International Ergonomics Association definition?
+A. Shortest task time and maximum sales
+B. Human well-being and overall system performance
+C. Minimum cost and zero training
+D. Aesthetics and manufacturing output only
+Answer: B
+
+14. A redesigned tool reduces time per task but increases operator errors. What should the engineer do?
+A. Always select faster design
+B. Always select more aesthetically pleasing design
+C. Evaluate performance, errors, safety, and context together
+D. Discard both without testing
+Answer: C
+
+## Chapter 2 — Cost–Benefit Analysis of Improvements in the Human Factors Design
+
+15. When considering the relative savings from applying human factors in system improvement projects, which of these is correct according to Helander?
+A. Safety savings are greater than quality savings
+B. Safety savings are less than either productivity or quality gains
+C. Safety savings are greater than productivity gains
+D. Quality savings are greater than safety savings
+Answer: B
+Explanation: Textbook review (qualified): B; D is also implied. The case study has much smaller injury-cost savings than productivity and quality savings. B is most complete, but D is also true, making the alternatives non-exclusive.
+
+16. How can a well-designed and usable product benefit its users?
+A. It increases user satisfaction through easier and smoother task performance.
+B. By increasing the complexity of everyday operations
+C. By making common tasks less predictable
+D. By requiring longer mandatory training
+Answer: A
+
+17. Which four statements about the costs and benefits of ergonomics were selected?
+A. Reducing visual quality; raising complaint rates; increasing staff turnover; eliminating usability checks
+B. It costs more in the design stage; reduces injury rates in production; pays off over time; reduces costs from poor quality.
+C. Removing all design costs; shortening all shifts; eliminating all fatigue; avoiding all training
+D. Increasing marketing costs; making tasks harder; increasing errors; increasing returns
+Answer: B
+
+18. The benefits of applying HF in the design process can include: (tick all that apply)
+A. Fewer design changes are needed later
+B. The resulting product is easier to use
+C. Potential for increased sales
+D. Fewer accidents during product use
+E. Fewer injuries during production
+F. A declining company reputation
+G. Reduced product maintenance costs
+H. Faster and easier product dismantling
+I. Higher design-stage cost
+J. Reduced product sales
+Answer: A, B, C, D, E, G, H
+Explanation: The study bank marks this answer as provisional.
+
+19. Which of the following is NOT a benefit of incorporating user-centered design in product development?
+A. Increased marketing efforts
+B. Increased user satisfaction
+C. Reduced development costs
+D. Improved product performance
+Answer: A
+
+20. Which of these aspects generally yields the largest benefit from applying ergonomics in process improvement?
+A. Reduced hiring costs
+B. Improved worker wellbeing
+C. Lower insurance costs
+D. Reduced injury
+E. Better efficiency
+Answer: E
+Explanation: Textbook review (qualified): E (case-study result). Productivity savings were largest in the reported case; this is not a universal ordering for every ergonomic project.
+
+21. In the manufacturing plant case study from the Helander text: what were the three types of benefits observed?
+A. Efficiency, safety, and cost reductions
+B. Productivity, quality, and comfort improvements
+C. Automation, illumination, and noise reduction
+D. Worker satisfaction, injury prevention, and task performance
+Answer: B
+
+22. What three types of benefits occurred in the manufacturing-plant case study?
+A. Efficiency, safety, and cost reductions
+B. Sales growth, branding, and advertising reach
+C. Automation, noise reduction, and training reductions
+D. Productivity, quality, and comfort improvements.
+Answer: D
+
+23. An ergonomic redesign decreases defects and increases throughput. These are which two classes of benefit?
+A. Vision and hearing
+B. Quality and productivity
+C. Shape and colour
+D. Reliability and validity
+Answer: B
+
+24. Why is incorporating ergonomics early in design generally cheaper than fixing a finished product?
+A. Early decisions always require no research
+B. Less existing work must be undone or retrofitted
+C. Testing is no longer necessary
+D. Early designs have no constraints
+Answer: B
+
+25. A firm invests in an adjustable workstation and later reduces injuries and rejects. Which is most appropriate?
+A. Consider only initial purchase cost
+B. Compare all relevant costs and benefits across time
+C. Count comfort as the only benefit
+D. Ignore productivity gains
+Answer: B
+
+26. What is a common limitation of claiming ergonomics improvements always save money immediately?
+A. All improvements are identical
+B. Benefits can be delayed or difficult to quantify
+C. Safety can never be measured
+D. Comfort has no value
+Answer: B
+
+27. A redesign improves operator comfort without changing unit output. Is this still relevant to HFE?
+A. No, HFE considers only productivity
+B. Yes, comfort and well-being are HFE objectives
+C. No, comfort is only an aesthetic property
+D. Only when there are zero costs
+Answer: B
+
+## Chapter 3 — Conducting a Human Factors Investigation
+
+28. Which indicator assesses the consistency or stability of a measure over time?
+A. Reliability
+B. Hysteresis
+C. Stability Index
+D. Sensitivity
+E. Consistency
+F. Validity
+Answer: A
+
+29. Which type of validity refers to whether an instrument measures what it intends to measure?
+A. Indicator quality
+B. Content reliability
+C. Construct validity
+D. Sensitivity
+E. Face validity
+Answer: C
+
+30. The extent to which your measurement actually relates to the concept you are trying to measure (for example fatigue).
+A. Validity
+B. Face validity
+C. Accuracy
+D. Precision
+E. Reliability
+F. Content Validity
+Answer: A
+
+31. Which method involves observing real work, interviewing people while they are working, and understanding their decision making processes?
+A. Task analysis
+B. Experimental design
+C. Usability testing
+D. Subjective qualitative
+E. Contextual inquiry
+Answer: E
+
+32. The consistency of your measurement when used repeatedly for the same conditions indicates its:
+A. Reliability
+B. Validity
+C. Sensitivity
+D. Accuracy
+Answer: A
+
+33. A product receives a style rating of 8/10. What type of indicator is it?
+A. Subjective, quantitative
+B. Subjective, qualitative
+C. Objective, quantitative
+D. Objective, qualitative
+Answer: A
+
+34. What type of validity assesses whether an instrument measures the construct it intends to?
+A. Construct validity.
+B. Sensitivity
+C. Precision
+D. Reliability
+Answer: A
+
+35. Which data collection method involves studying human performance using a design in real-world settings, such as manufacturing plants or medical facilities?
+A. Contextual inquiry
+B. Evaluation research
+C. Descriptive analysis
+D. Experimental design
+Answer: A
+Explanation: Textbook review (correction): B) Evaluation research. The wording about studying performance in real-world manufacturing/medical settings directly matches “Evaluation research.” Contextual inquiry is a particular approach described on the following page.
+
+36. A questionnaire produces nearly the same score each week for an unchanged task. What property is demonstrated?
+A. Reliability
+B. Face validity
+C. Sensitivity
+D. Control coding
+Answer: A
+
+37. A survey of fatigue actually measures job satisfaction rather than fatigue. Which property is weakest?
+A. Reliability
+B. Validity
+C. Reproducibility
+D. Precision of printing
+Answer: B
+
+38. An instrument is chosen to measure the theoretical construct “mental workload.” What specific validity matters?
+A. Structural colour coding
+B. Construct validity
+C. Motor compatibility
+D. Acoustic sensitivity
+Answer: B
+
+39. A measure does not detect a small but real improvement after redesign. Which quality is lacking?
+A. Sensitivity
+B. Reliability by definition
+C. Aesthetics
+D. Anthropometric reach
+Answer: A
+
+40. In a controlled experiment comparing two display layouts, which is the dependent variable?
+A. Layout assignment
+B. Task completion time
+C. The researcher’s name
+D. A fixed instruction manual
+Answer: B
+
+41. Two groups are assigned different control layouts, with all other conditions held as constant as possible. What research approach is this?
+A. Only a descriptive interview
+B. Controlled experiment
+C. Morphological chart
+D. Natural mapping
+Answer: B
+
+42. A worker rates comfort as 7 out of 10. How is the resulting indicator best classified?
+A. Objective qualitative
+B. Subjective quantitative
+C. Objective quantitative
+D. Subjective qualitative only
+Answer: B
+
+## Chapter 4 — Vision and Illumination Design
+
+43. What light level would you use in a storage room used a few times a day to get supplies?
+A. 10 to 20 lux
+B. 100 to 200 lux
+C. 500 to 1000 lux
+D. 3000 to 5000 lux
+E. 8000 to 12000 lux
+Answer: B
+
+44. Which combination best matches structures of the eye with their roles?
+A. Cornea: hearing; iris: lens cleaning; lens: protects spinal cord; retina: sound receptor
+B. Cornea: protective transparent surface; iris: controls pupil size; lens: focuses light; retina: photoreceptors
+C. Cornea: balances the body; iris: auditory filter; lens: blood supply; retina: pupil regulator
+D. Cornea: stores memory; iris: motor controller; lens: muscle contraction; retina: pain centre
+Answer: B
+
+45. What type of glare comes from a bright light source within the field of view?
+A. Dark adaptation
+B. Accommodation
+C. Direct glare.
+D. Indirect glare from a reflective surface
+Answer: C
+
+46. Cannot see a machine panel because the sun shines directly into your eye. This is:
+A. Excess brightness
+B. Direct glare
+C. Too little brightness
+D. A control problem
+Answer: B
+
+47. How long does it take for a typical person's eyes to adapt to the darkness outside at night after exiting from a brightly lit room?
+A. About 10min
+B. About 30min
+C. About 60min
+D. About 3min
+E. About 5min
+Answer: B
+
+48. Which of the following are true when considering a recommendation to increase light levels (e.g. increasing from 50 lux to 1000 lux)? (Choose all that apply)
+A. Increasing illuminance has no effect on seeing small targets
+B. Any increase in light completely removes visual limitations
+C. Increased glare always guarantees higher performance
+D. Improved visibility of colour coding, task details and small objects
+Answer: D
+
+49. Approximately how long may full dark adaptation take after leaving a brightly illuminated room?
+A. About 5 minutes
+B. About 30 minutes
+C. About 2 minutes
+D. About 60 seconds
+Answer: B
+
+50. I am operating machinery outside and can’t see the control panel because of the sun reflecting off the metal panel into my eye. This is an example of: (pick one)
+A. Too little brightness
+B. Excess brightness
+C. A control problem
+D. Indirect glare
+E. Direct glare
+Answer: D
+Explanation: The study bank marks this answer as provisional.
+
+51. What light level would you use at a university library workstation?
+A. 8000 - 12000 lux
+B. 10 - 20 lux
+C. 3000 - 5000 lux
+D. 500 - 1000 lux
+E. 100 - 200 lux
+Answer: D
+Explanation: The study bank marks this answer as provisional. Textbook review (qualified): D for writing/small-detail tasks. 500–1000 lux fits handwriting or medium-contrast/small-detail work. The table gives 200–500 for high-contrast print and 300–500 for prolonged screen work; “library workstation” alone does not specify the task.
+
+52. Which statement about adaptation from dark to bright light is correct?
+A. Light adaptation always takes longer than dark adaptation
+B. Bright-light adaptation requires no adjustment by the eye
+C. Brightness does not affect adaptation time
+D. Light adaptation is generally faster than full dark adaptation
+Answer: D
+Explanation: The study bank marks this answer as provisional.
+
+53. Which of the following correctly matches eye structures with their functions?
+A. Iris focuses light; lens detects sound; retina controls body temperature
+B. Iris controls the pupil; lens focuses light; retina senses light
+C. Iris stores memories; lens measures speed; retina regulates heart rate
+D. Iris is the visual nerve; lens produces tears; retina adjusts pupil diameter
+Answer: B
+Explanation: The study bank marks this answer as provisional.
+
+54. Which visual receptors are most important for low-light vision?
+A. Cones
+B. Rods
+C. Iris muscles
+D. Cornea
+Answer: B
+
+55. Which visual receptors primarily support colour vision in suitable lighting?
+A. Cones
+B. Rods
+C. Optic nerve only
+D. Vitreous humour
+Answer: A
+
+56. What part of the eye changes shape for accommodation (focusing)?
+A. Iris
+B. Lens
+C. Pupil opening
+D. Retina
+Answer: B
+
+57. After leaving a bright room for a dark road, what approximate dark-adaptation time appears in the supplied bank?
+A. 1 second
+B. 3 minutes
+C. Around 30 minutes
+D. Several days
+Answer: C
+
+58. What is measured in lux?
+A. Sound frequency
+B. Illuminance on a surface
+C. Hearing threshold
+D. Force exerted by a worker
+Answer: B
+
+59. The sun shines directly into an operator’s eyes, making the display difficult to read. Which is most accurate?
+A. Direct glare
+B. Reflected glare only
+C. Lens accommodation failure
+D. Low illuminance only
+Answer: A
+
+60. Sunlight reflects off a glossy control-panel surface into an operator’s eyes. What design problem is involved?
+A. Indirect/reflected glare
+B. Short-term memory overload
+C. Carpal tunnel syndrome
+D. Control–response direction
+Answer: A
+
+61. Why should visual display design account for aging?
+A. All vision improves uniformly with age
+B. Contrast sensitivity and accommodation can decline
+C. Older users cannot perceive any colours
+D. Aging affects only hearing
+Answer: B
+
+## Chapter 5 — Human Information Processing
+
+62. Bounded rationality refers to:
+A. The limited information and cognitive resources available for decision making
+B. Seeking advice from others to make decisions
+C. Making decisions without any constraints or limitations
+D. Relying solely on gut feelings and intuition
+Answer: A
+
+63. Which task is an example of a skill based task?
+A. Solving arithmetic puzzles
+B. Analyzing x rays for tumor detection
+C. Writing a novel
+D. Performing a concert
+Answer: D
+
+64. In terms of cognitive research, micro cognition is associated with
+A. The ability to attend to fine details
+B. Rapid puzzle solving tests
+C. Real life situations and planning
+D. Experimental situations in a lab
+E. Estimating uncertainty values
+Answer: D
+
+65. What problems can occur when a user fails in the cognitive processing stage of interacting with your design?
+A. Error and task failure
+B. Damage to the device
+C. Frustration in the user
+D. Injury for the user
+E. Accidental death of user or bystander
+Answer: D
+Explanation: Textbook review (incomplete): A, B, C, D, E are possible consequences. The question asks what CAN occur, without limiting the consequence. Injury alone is incomplete: errors, damage, frustration and fatal outcomes are also possible. No unique single choice is justified by the stem.
+
+66. An artful floor tile installation in black and white tile makes people who see it think the floor is tilted. This illusion is an example of an error in:
+A. Eye functioning
+B. The perceptual processor
+C. The cognitive processor
+D. The visual image store
+E. Short term memory
+F. Long term memory
+Answer: B
+
+67. Hick’s Law specifies the relationship between the number of control choices (C number) and the operator’s reaction time (RT). Specifically Hick’s law states that:
+A. RT increases linearly with C number
+B. RT increases log linearly with C number
+C. RT decreases log linearly with C number
+D. RT decreases linearly with C number
+E. RT increases exponentially with C number
+Answer: B
+
+68. In terms of Rasmussen’s model of decision making, a pedestrian responding to a red “don’t walk” sign at an intersection is an example of what kind of decision making?
+A. Skill based
+B. Memory based
+C. Experience based
+D. Population stereotype
+E. Knowledge based
+F. Rule based
+Answer: F
+
+69. In terms of Rasmussen’s model of decision making, when you are adjusting your bicycle position to stay between the lines in the bike lane, you are engaging in what kind of decision making?
+A. Knowledge based
+B. Experience based
+C. Memory based
+D. Skill based
+E. Rule based
+F. Population stereotype
+Answer: D
+
+70. What is the availability heuristic?
+A. The tendency to rely on information that is easily accessible or readily available.
+B. The tendency to accept evidence that supports existing beliefs
+C. The tendency to focus on the brightest or largest stimulus
+D. The tendency for wording to alter preferences
+Answer: A
+
+71. What are heuristics in decision-making?
+A. Shortcuts in decision making that reduce working memory load
+B. A reliable approach to naturalistic decision making
+C. Decision approaches that improve decision accuracy
+D. A means of resolving skill-based decisions
+E. A set of guidelines for usability checks
+Answer: A
+
+72. What is the framing effect in decision-making?
+A. A tendency to pay more attention to bright stimuli
+B. The influence of the way options are presented on decision-making.
+C. A preference for evidence that confirms existing beliefs
+D. A preference for easily remembered examples
+Answer: B
+Explanation: Textbook review (not located): B is conceptually correct; exact textbook coverage not located. The framing-effect definition is reasonable, but the exact concept was not found in the supplied textbook’s heuristic discussion.
+
+73. What is a primary activity in cognitive ergonomics?
+A. Choosing materials for corrosion resistance
+B. Analyzing user mental processes.
+C. Measuring only muscle strength
+D. Selecting protective equipment solely by price
+Answer: B
+
+74. Which bias involves giving extra attention to prominent or noticeable information?
+A. Confirmation bias
+B. Framing effect
+C. Salience bias.
+D. Availability bias
+Answer: C
+
+75. Which component of a human information-processing model processes sensory input into perceptions?
+A. Sensory receptor
+B. Perceptual processor
+C. Motor processor
+D. Long-term memory store
+Answer: B
+
+76. What are the components of situation awareness?
+A. Perception, interpretation, and feedback
+B. Perception, comprehension, and projection
+C. Perception, memory, and decision-making
+D. Perception, evaluation, and action
+Answer: B
+
+77. Which of these are components of the short-term memory system? (Select all that apply.)
+A. Working memory
+B. Auditory store
+C. Visual image store
+D. Long-term memory
+Answer: A, B, C
+Explanation: Textbook review (qualified): A for working memory strictly; sensory stores are separate. Helander calls working memory STM and separately depicts the visual and auditory sensory stores. A, B, C fits a broad short-lived-memory grouping, not strict equivalence with STM. Confirm the course’s use of “short-term memory system.”
+
+78. Which of these statements below best describes the central idea of “situation awareness”?
+A. Collating available information to analyse a situation
+B. Seeing the system status clearly
+C. Understanding the current situation
+D. Recalling past event to understand the current state
+E. Projecting from the current situation to the future state
+Answer: E
+Explanation: Textbook review (ambiguous): C describes comprehension; E describes projection. Situation awareness includes perception, comprehension AND projection. Helander emphasizes prediction, but E alone is not its complete definition. The wording “central idea” does not uniquely distinguish C and E.
+
+79. How long does it take for the perceptual processor to take in a process an image from the eye?
+A. About 20 milliseconds
+B. About 250 milliseconds
+C. About 5 seconds
+D. About 30 seconds
+Answer: B
+Explanation: Textbook review (correction): No correct listed option: about 100 ms. The book gives about 100 ms for perception. About 240 ms is the combined perception–decision–motor cycle; 250 ms is not the stated perceptual-processor time.
+
+80. INCLUSIVE DESIGN is about ensuring the perceptual, mental, and physical demands that a design places on users can accommodate the capabilities of:
+A. As many people as feasible
+B. Everyone
+C. 1st to 99th percentile
+D. 5th to 95th percentile
+Answer: D
+Explanation: Textbook review (correction): A) As many people as feasible. A best captures inclusive design. The textbook describes the 5th–95th range as a traditional anthropometric convention, not a definition of inclusive design. The guest-lecture definition itself is outside Helander.
+
+81. In terms of Rasmussen's model of decision making, when you are choosing an approach for managing your design project, you are engaging in what kind of decision making?
+A. Knowledge-based
+B. Rule-based
+C. Skill-based
+D. Purely reflexive
+Answer: A
+
+82. Under the classic rule used in Helander, average short-term memory holds approximately how many chunks?
+A. 1 ± 1
+B. 7 ± 2
+C. 15 ± 10
+D. Unlimited
+Answer: B
+
+83. What does Hick’s law predict when the number of equally likely control choices rises?
+A. Reaction time grows roughly with log of choice count
+B. Reaction time falls linearly
+C. Reaction time is constant
+D. Reaction time grows as the square of count
+Answer: A
+
+84. An experienced driver automatically makes tiny steering corrections. Which Rasmussen mode fits best?
+A. Knowledge based
+B. Rule based
+C. Skill based
+D. Random choice
+Answer: C
+
+85. An operator encounters an unfamiliar fault, reasons from first principles, and develops a solution. Which level?
+A. Skill based
+B. Rule based
+C. Knowledge based
+D. Habit based only
+Answer: C
+
+86. Which three levels are associated with situation awareness?
+A. Speed, force, precision
+B. Perception, comprehension, projection
+C. Input, output, material
+D. Validity, reliability, sensitivity
+Answer: B
+
+87. A user cannot tell whether a software command succeeded. Which of Norman’s gulfs is the core issue?
+A. Gulf of evaluation
+B. Gulf of execution
+C. No gulf
+D. Gulf of anthropometry
+Answer: A
+
+## Chapter 6 — Design of Controls, Displays, and Symbols
+
+88. What is the primary purpose of coding controls in a complex system?
+A. To increase the complexity of the control system
+B. To reduce design costs
+C. To simplify the design process for engineers
+D. To make the controls visually appealing
+E. To reduce the risk of accidental activation
+Answer: E
+
+89. When you determine the layout of controls you are also determining the users
+A. Posture
+B. Perceptual capability
+C. Fit and reach
+D. Costs
+E. Mental demands
+F. Comfort
+Answer: C
+Explanation: Textbook review (incomplete): A, C, E, F if multiple selection is intended. Layout affects posture, fit/reach, mental demands and comfort. C is true but not the only affected aspect. The screenshot multi-select variant is appended as New Q8.
+
+90. Which coding method is particularly effective for individuals with color blindness?
+A. Shape coding
+B. Text labeling
+C. Color coding
+D. Position coding
+Answer: A
+
+91. Which type of control is most suitable for a function that has three levels (for example low, medium, high)?
+A. Slider control
+B. Toggle switch
+C. Joystick
+D. Push button
+Answer: B
+
+92. Which control coding method is particularly effective for distinguishing between different control functions in a set?
+A. Color coding
+B. Position coding
+C. Shape coding
+D. Text labeling
+Answer: C
+
+93. What are the four steps in the warning-response sequence?
+A. Visibility, perceived relevance, understanding, action
+B. Attention, recognition, avoidance, safety
+C. Attention, memory, recognition, motor
+D. Colour & shape, recognition, action, safety
+Answer: A
+
+94. Which control is appropriate for issuing a single discrete command?
+A. Continuous slider
+B. Rotary selector
+C. Push button.
+D. Joystick
+Answer: C
+
+95. Which type of control allows a user to select among settings by rotating it?
+A. Toggle switch
+B. Rotary selector.
+C. Touchscreen keyboard
+D. Push button
+Answer: B
+
+96. What is it called when a control's location or movement intuitively corresponds to its effect?
+A. Natural mapping.
+B. Working-memory rehearsal
+C. Signal-detection threshold
+D. Visual accommodation
+Answer: A
+
+97. What is the term for how well the direction of a control's movement matches its resulting effect?
+A. Long-term memory capacity
+B. Aesthetics
+C. Reliability of measurement
+D. Control–response compatibility.
+Answer: D
+
+98. Which factor is NOT important in determining the visibility of a warning sign?
+A. Complexity of the symbol used on the sign
+B. Size of the sign
+C. Color contrast with the background
+D. Lighting conditions in the environment
+Answer: A
+Explanation: Textbook review (qualified): A is the intended visibility/comprehension distinction. Size, contrast and lighting determine basic visibility. Complexity more directly affects recognition/comprehension, but it can also impair practical legibility; “NOT important” is too absolute.
+
+99. Which one of the following statements about COLOUR CODING is correct? (Check one or more)
+A. Most people understand colour coding directly
+B. Colour coding does not work well in low light
+C. Colour coding is very fast to interpret
+D. Not everyone interpret colour in the same way
+E. Not everyone perceives colour coding
+Answer: B, D, E
+
+100. In terms of control, turning a wheel to the right to turn a cart to the right is an example of:
+A. Using short term memory
+B. A natural mapping
+C. Expectation management
+D. A population stereotype
+E. A 1:1 mapping
+Answer: B
+
+101. Which type of control is most suitable for a function that has three levels (e.g. low, med, high)?
+A. Continuous slider
+B. Colour-coded static label
+C. Joystick
+D. Three-position toggle switch
+Answer: D
+
+102. Which element is NOT considered a fundamental component of a warning sign, according to Wogalter et al.?
+A. Signal word
+B. Manufacturer's contact information
+C. Consequences of non-compliance
+D. Hazard description
+Answer: B
+
+103. Which type of control is most suitable for a function that has 5 levels (e.g. off / lo / med / hi / max)?
+A. A toggle switch
+B. Rotary selector
+C. A continuous slider control
+D. A colour-coded label
+Answer: B
+
+104. Which type of control is most suitable for a function that has variable levels (e.g. range from 0-100 level)?
+A. A joystick
+B. Slider control
+C. A colour-coded label
+D. A toggle switch
+Answer: B
+
+105. When you choose the layout of controls, which aspects of the user’s interaction are affected? (Select all that apply.)
+A. The users’ fit and reach
+B. The users’ comfort
+C. The users’ posture
+D. The brand of the control components
+E. The product’s selling price
+Answer: A, B, C
+
+106. Which one of the following statements about using LABELS as coding support in control panel design is correct? (Check one or more):
+A. Not everyone will understand the labels
+B. Labels are fast to understand
+C. Labels help beginners
+D. Labels are highly reliable
+E. Not everyone can perceive the labels
+Answer: A, C, E
+
+107. In terms of control, you should always design a turning valve or lid to close when you turn it right. (Left to open.) This an example of:
+A. Control response compatibility
+B. Using short term memory
+C. A 1:1 mapping
+D. A natural mapping
+E. A population stereotype
+F. Expectation management
+Answer: E
+
+108. When considering the design of controls for a product, what is the sequence of consideration that should be applied? Specify the sequence of the aspects you must consider below
+A. Scenario → Material selection → Sales plan → Persona
+B. Control shape → Advertising → User income → Quality inspection
+C. Persona → Scenario → Tasks → Needs and requirements for the control
+D. Manufacturing cost → Assembly line → Packaging → Control force
+Answer: C
+
+109. You are designing a display panel for a construction machine. In terms of vision, what can you, as the designer, control that will affect your users' ability to see the panel clearly? (Check all that apply)
+A. Only the age of individual operators and external weather
+B. The sun’s location and colour blindness of all users
+C. Display size, colour, material reflectance and panel vibration
+D. The weather and individual users’ unalterable visual capabilities
+Answer: C
+
+110. A radio volume control might be designed to be a dial or a slider which provides a continuous control of amplification - which gives the functionality the user is expecting. These are examples of which kind of control coding?
+A. Shape
+B. Size
+C. Mode of operations
+D. Labelling
+E. Colour
+F. Location
+Answer: C
+
+111. Which control best supports one momentary discrete command?
+A. Push button
+B. Continuous slider
+C. Free-spinning dial with no detents
+D. Throttle lever
+Answer: A
+
+112. Which control best supports selecting among five labeled discrete modes?
+A. Rotary selector with distinct detents
+B. Smooth slider without markings
+C. Single unlabeled push button
+D. Touch surface with no feedback
+Answer: A
+
+113. What is the most robust improvement when colour alone distinguishes essential controls?
+A. Remove labels
+B. Add redundant shape/position/text cues
+C. Use dimmer lighting
+D. Make all controls identical
+Answer: B
+
+114. Turning a steering control right makes the machine turn right. Which principle is reflected?
+A. Control–response compatibility/natural mapping
+B. Interference with speech
+C. Measurement validity
+D. Work-rest scheduling
+Answer: A
+
+115. What is the warning-processing sequence supported in the supplied text?
+A. Visibility → perceived relevance → understanding → action
+B. Colour → cost → sales → action
+C. Memory → force → noise → injury
+D. Action → interpretation → visibility → scanning
+Answer: A
+
+116. How should an emergency stop control balance speed and accidental activation?
+A. Hide it deeply
+B. Make it identifiable and reachable while protecting against inadvertent use
+C. Use only tiny text
+D. Make it visually identical to other buttons
+Answer: B
+
+## Chapter 7 — Design of Human–Computer Interaction
+
+117. Which of the following is not a component of usability?
+A. Aesthetics
+B. Learnability
+C. Error tolerance
+D. Efficiency
+Answer: A
+Explanation: Textbook review (qualified): A under the traditional usability list. The traditional dimensions exclude aesthetics as a separate criterion, but Helander explicitly discusses how aesthetics, emotions and usability interact. A should not be read as saying aesthetics is irrelevant.
+
+118. Which of these are indicators of usability from the end user’s perspective?
+A. Price
+B. User satisfaction ratings
+C. Time to complete task
+D. Needed training time
+E. Brand Image
+F. Error rate z
+Answer: B
+Explanation: Textbook review (incomplete): B, C, D, F. User satisfaction, task time, training/learnability and error rate are all usability indicators. The old B-only answer is incomplete if this is multiple-select.
+
+119. What percentage of usability bugs can be identified with testing by only two users?
+A. 30 percent
+B. 50 percent
+C. 70 percent
+D. 85 percent
+Answer: B
+Explanation: Textbook review (consistent): B) 50 percent. Helander explicitly says testing with two users may identify half of the flaws. This is a reported estimate, not a universal guarantee.
+
+120. What are the three types of usability problems categorized based on Rasmussen’s concepts?
+A. Task based, rule based, and heuristic based problems
+B. Skill based, rule based, and knowledge based problems
+C. Skill based, heuristic based, and method based problem
+D. Task based, method based, and knowledge based problems
+Answer: B
+
+121. How does Helander suggest improvements in ergonomics and usability affect user satisfaction?
+A. They increase user satisfaction through easier and smoother task performance
+B. They decrease user satisfaction due to changes in the interface
+C. The extra cost compromises product satisfaction
+D. They depend on the specific industry and cannot be generalized
+E. They have no impact on user satisfaction
+Answer: A
+
+122. When is it less expensive to make corrections to a product’s design in order to improve usability aspects?
+A. During the conceptual design phase
+B. During the beta testing phase
+C. During the post release phase
+D. During the requirements definition phase
+E. During the detailed design phase
+Answer: A
+Explanation: Textbook review (ambiguous): Earliest listed phase is D; textbook does not rank A vs D. Helander recommends starting at the beginning/early in development. Requirements definition precedes conceptual design, so the original A is not secure when D is offered. The source does not supply an exact phase-ranking key.
+
+123. Which human computer interaction principle suggests that dialogues should not contain irrelevant or rarely needed information?
+A. Cognitive walkthrough
+B. Consider individual differences
+C. Consistency
+D. Direct manipulation
+E. Minimalist design
+Answer: E
+
+124. Which human computer interaction principle emphasizes the importance of designing interfaces that closely resemble real world objects and actions?
+A. Population stereotypes
+B. Cognitive Walkthrough
+C. Heuristic Evaluation
+D. GOMS
+E. Direct manipulation
+Answer: E
+
+125. What four business benefits of usability were selected?
+A. Less training time for users
+B. Lower help desk costs
+C. Fewer returns D
+D. Better product and more sales
+Answer: B
+Explanation: Textbook review (correction): A, B, C, D. All four listed business benefits are appropriate; the wording itself asks for four. Fewer returns is a reasonable consequence of better usability/product acceptance, while the other three are directly discussed.
+
+126. Which usability evaluation method involves working through the user's steps to find difficulties?
+A. Cognitive walkthrough.
+B. Think-aloud testing
+C. Interview
+D. Heuristic evaluation
+Answer: A
+
+127. The cognitive walkthrough method focuses on:
+A. Testing the product with a large number of users
+B. Evaluating the visual aesthetics of a product
+C. Assessing the performance time of a task
+D. Analyzing user mental processes
+Answer: D
+
+128. Which of the following is NOT a step in the usability engineering process?
+A. Usability evaluation
+B. A heuristic evaluation by an expert
+C. Iterative redesign
+D. Market analysis
+Answer: D
+
+129. What is the primary goal of user participatory design?
+A. To involve end users in specifying design requirements
+B. To ensure the best technical implementation
+C. To improve product aesthetics
+D. To maximize product revenue
+Answer: A
+
+130. When in the design process should you consider usability?
+A. Throughout the process
+B. A controlled laboratory experiment
+C. A heuristic evaluation by an expert
+D. A think-aloud study
+Answer: A
+
+131. Match each usability evaluation method to the name for that method:
+A. A think-aloud study
+B. Usability study: observe users; think-aloud: narrated thoughts; heuristic evaluation: checklist; cognitive walkthrough: hypothetical user steps; interview: verbal questions
+C. A controlled laboratory experiment
+D. A heuristic evaluation by an expert
+Answer: B
+
+132. What is the relationship between improved usability and training time?
+A. Decreased training time due to improved interface
+B. Increased training time due to complexity
+C. Training time depends on other factors unrelated to usability
+D. No impact on training time
+Answer: A
+
+133. A set of “rules” providing general advice for evaluating usability in your design is called a:
+A. Fast usability check
+B. Heuristic test
+C. Memory reduction method
+D. Ease of use scale
+E. Usability checklist
+Answer: B
+
+134. Which of these are indicators of usability from the end user's perspective? (check all that apply)
+A. Brand image
+B. Price
+C. User satisfaction ratings
+D. Time to complete task
+E. Error rate
+F. Needed training time icspoE
+Answer: C
+Explanation: Textbook review (correction): C, D, E, F. This explicitly says check all that apply: select satisfaction ratings, task time, error rate and needed training time. Do not select brand image or price.
+
+135. Which HCI method involves evaluating an interface by following a series of hypothetical user actions?
+A. Think-aloud testing
+B. User Testing
+C. Heuristics evaluation
+D. GOMS
+E. Cognitive walkthrough
+Answer: E
+
+136. What is the recommended timing for conducting usability studies in the product development life cycle?
+A. During the requirements engineering phase
+B. After the product launch
+C. Early in the development process
+D. During the market research phase
+E. During the ideation phase
+Answer: C
+
+137. Which stage of the product development life cycle is most cost-effective for addressing usability issues?
+A. Post-release maintenance
+B. Detailed design
+C. Implementation
+D. Conceptual design
+Answer: D
+
+138. What are the three components into which the data from human-computer interaction tests can be divided for analysis?
+A. Efficiency, effectiveness, and satisfaction
+B. Performance, satisfaction, and usability
+C. Performance, effectiveness, and efficiency
+D. Efficiency, usability, and learning
+Answer: A
+
+139. Which of the following is NOT one of the categories into which usability problems are broken down based on Rasmussen's concepts?
+A. Memory-based performance
+B. Skill-based performance
+C. Knowledge-based performance
+D. Rule-based performance _
+Answer: A
+
+140. Which set correctly pairs usability methods with their descriptions?
+A. Usability study = marketing survey; think-aloud = silent inspection; heuristic evaluation = physical lift test; walkthrough = material selection; interview = simulation
+B. Usability study = observe users; think-aloud = narrated thoughts; heuristics = checklist; walkthrough = hypothetical analyst steps; interview = verbal questions
+C. Usability study = analyst checklist; think-aloud = production testing; heuristic evaluation = interviews; walkthrough = cost analysis; interview = observing only
+D. Usability study = equipment calibration; think-aloud = numerical modelling; heuristic evaluation = vibration test; walkthrough = acoustic test; interview = CAD review
+Answer: B
+
+141. An analyst mentally traces the steps a first-time user would take through an interface. What method?
+A. Cognitive walkthrough
+B. Sound-level measurement
+C. Anthropometric survey
+D. Exposure dosimetry
+Answer: A
+
+142. A real user narrates their thoughts as they attempt tasks in a test. What method?
+A. Heuristic evaluation
+B. Think-aloud protocol
+C. Static anthropometry _
+D. Material flow analysis
+Answer: B
+
+143. An analyst reviews an interface against established usability principles without necessarily recruiting users. What method?
+A. Heuristic evaluation
+B. Noise dosimetry
+C. Randomized clinical trial
+D. Anthropometric accommodation
+Answer: A
+
+144. Which is a useful trio of usability dimensions?
+A. Effectiveness, efficiency, satisfaction
+B. Mass, energy, information
+C. Force, speed, height
+D. Hue, sound, temperature
+Answer: A
+
+145. Why use user testing during early and repeated iterations?
+A. To avoid understanding users
+B. To identify issues before expensive design lock-in and retest improvements
+C. To replace requirements completely _
+D. To avoid all future errors
+Answer: B
+
+146. An interface displays many rarely used messages, crowding out critical controls. Which principle is violated?
+A. Minimalist design
+B. Power grip
+C. Whole-body vibration
+D. Anthropometric clearance
+Answer: A
+
+## Chapter 8 — Anthropometry in Workstation Design
+
+147. What are the Golden Rules of anthropometrics according to Helander?
+A. Accommodate everyone you can
+B. Let the tall reach and the small fit
+C. Define your users, size for them
+D. Fit the users, make it comfortable
+E. Let the tall fit and the small reach
+Answer: E
+
+148. What is anthropometry primarily concerned with in workstation design
+A. Human wellbeing and system performance
+B. Cost effectiveness
+C. Human body dimensions
+D. Design aesthetics
+E. Environmental sustainability
+Answer: C
+
+149. In this course, the Cambridge Exclusion Calculator can be used during
+A. The Study stage
+B. The Refinement stage
+C. The Critique stage
+D. The Ideation stage
+E. The Propose stage
+Answer: C
+
+150. Which of the following is an important anthropometric measure for designing cars
+A. Hip breadth
+B. Elbow height
+C. Popliteal height
+D. Torso height
+E. Sitting eye height
+Answer: E
+Explanation: Textbook review (qualified): E is relevant but not uniquely important. Sitting eye height is important for sight lines, but hip breadth, popliteal height and other offered dimensions also matter for car interiors. The broad stem does not make E uniquely correct.
+
+151. What challenges are there for using anthropometrics in product design for an international market
+A. People in different countries need different labels
+B. Different cultures have different preferences
+C. Users in different countries vary in their strength
+D. Different countries are different size distributions
+Answer: D
+
+152. If you design a door that a median height person can just walk through without needing to bend, what percent of the population do you inconvenience?
+A. 5th percentile to 95th percentile
+B. 75 percent
+C. 50 percent
+D. 60 percent
+E. 25 percent
+F. 95 percent
+Answer: C
+
+153. Designing to accommodate a wide range in end user anthropometrics in the design of construction equipment controls can improve user performance in terms of (check any that apply).
+A. Brand image
+B. Injury rate
+C. Error rates
+D. Ease of disassembly
+E. Productivity
+F. Manufacturability
+G. Maintainability
+Answer: B, C, E
+
+154. If you design a vehicle cockpit that is large enough to fit up to 95th percentile males, and small enough that 5th percentile females can reach all the controls easily, then what fraction of the population will have problems using your design?
+A. Over 10 percent
+B. 10 percent
+C. Under 10 percent
+D. About 5 percent
+E. Over 5 percent
+Answer: B
+Explanation: The study bank marks this answer as bank answer disputed. Textbook review (correction): Cannot infer exactly 10%. Sex-specific percentiles and multiple dimensions do not imply an exact total-population exclusion rate. The value depends on target population and joint distributions; the original B is unsupported. See retained Ch. 8 Q22.
+
+155. Like other HF, human anthropometrics can be described by what function?
+A. Normal distribution
+B. Function of diminishing returns
+C. Exponential function
+D. Human Distribution function
+E. Log function
+Answer: A
+
+156. According to Helander, What is the sequence of steps in anthropometric design?
+A. Characterize users → gather anthropometric data → choose percentile range → design reach and clearance → test mock-up
+B. Choose materials → establish selling price → calculate profits
+C. Choose the 50th percentile → discard data → build final product
+D. Set colours → select logos → conduct market surveys only
+Answer: A
+Explanation: Textbook review (qualified): A is a simplified process, not the book’s exact order. The numbered textbook sequence is population → percentile range → reach/clearance → corresponding measures → mock-up. Data availability is also considered within population characterization. The original ordering screenshot is appended as New Q17.
+
+157. The Cambridge Exclusion Calculator is based on data from (check all that apply):
+A. UK
+B. Russia
+C. New Zealand
+D. Canada
+E. USA
+F. Australia
+Answer: A
+
+158. The Cambridge Exclusion Calculator does NOT cover which of the following human factor capabilities?
+A. Vision
+B. Hearing
+C. Smell sensitivity
+D. Dominant hand mobility
+Answer: C
+
+159. What is the first factor you need to set when considering anthropometrics in the design of a cockpit?
+A. The body measure that defines the maximum distance (might be this )
+B. The software tool you will use
+C. The task being designed for
+D. The population being designed for
+Answer: D
+
+160. If you design a product so that the median person can reach the stop button easily, how many people cannot reach the stop button with ease?
+A. 95%
+B. 45%
+C. 55%
+D. 50%
+E. 5%
+Answer: D
+
+161. Why is designing a doorway only for the median adult height inadequate?
+A. Median is the tallest person
+B. Roughly half the chosen height distribution is taller
+C. All users prefer crouching
+D. Reach is identical to clearance
+Answer: B
+
+162. For an overhead clearance, which percentile tends to be more useful?
+A. Larger/taller users
+B. Smallest users only
+C. Median exclusively
+D. Percentile does not matter
+Answer: A
+
+163. For a maximum reach distance, which percentile tends to drive the requirement?
+A. Small users with shorter reach
+B. Tallest users only
+C. Median adult alone
+D. Only athletic users
+Answer: A
+
+164. What is the primary subject of anthropometry?
+A. Human body measurements and variability
+B. Noise exposure
+C. Interface menu colours
+D. Assembly line timing
+Answer: A
+
+165. Which measure is especially relevant to establishing driver sight lines?
+A. Sitting eye height
+B. Wrist girth only
+C. Ankle length only
+D. Foot width only
+Answer: A
+
+166. What design strategy best accommodates users of varied body sizes?
+A. Fixed dimensions for one prototype user
+B. Adjustable interfaces and ranges chosen from target-population data
+C. A median-only layout
+D. Assume every country has the same measurements
+Answer: B
+
+167. A design uses the 5th-percentile female reach and 95th-percentile male clearance. Can one automatically conclude that exactly 10% of the total population is excluded?
+A. Yes, always
+B. No; the fraction depends on the populations and how percentiles are defined
+C. Yes, because 5+95=100
+D. Only if both sexes are ignored
+Answer: B
+
+## Chapter 9 — Work Posture
+
+168. What design choices determine a car drivers’ posture?
+A. Control shape
+B. User anthropometrics
+C. Location of controls
+D. User experience
+E. Display type
+F. Control response compatibility
+Answer: C
+Explanation: Textbook review (qualified): C. Control location is a valid factor but not the only one. Display demands, sitting/standing and force direction also affect posture. If interpreted as multi-select, additional options may be required.
+
+169. What is the purpose of creating a full scale mock up in workstation design?
+A. To test the dynamic aspects of the workstation
+B. To optimize human wellbeing
+C. To reduce the cost of workstation design
+D. To comply with anthropometry standards
+E. To measure accurate anthropometric data
+Answer: A
+
+170. What design choices in the design of mining equipment determine an operator’s posture?
+A. Direction of activation force
+B. User’s height
+C. If the operator sits or stands
+D. Safety training of operators
+E. Location of controls
+F. Display type usLL
+Answer: E
+Explanation: Textbook review (qualified): E. Control location is a valid factor but not the only one. Display demands, sitting/standing and force direction also affect posture. If interpreted as multi-select, additional options may be required.
+
+171. Which outcomes can result from poor working posture when using construction equipment? (Select all that apply.)
+A. Increased injury risk
+B. Increased fatigue
+C. Higher project costs
+D. Guaranteed reduction in discomfort
+E. Reduced demands on muscles
+Answer: A, B, C
+Explanation: The study bank marks this answer as provisional.
+
+172. Poor posture when using manufacturing equipment can lead to:
+A. A longer shift without breaks
+B. The colour of the workstation
+C. A single fixed working height for all users
+D. Increased injuries
+Answer: D
+
+173. What is the main advantage of the RULA method for assessing work postures?
+A. It focuses on upper limb assessment for ergonomic purposes.
+B. It provides a comprehensive assessment of workplace noise.
+C. It uses subjective measures provided by employees.
+D. It requires minimal training to use effectively.
+Answer: A
+
+174. What design choices determine a car drivers' posture? (Check all that apply)
+A. User anthropometrics, control shape, control–response compatibility and control locations (bank-reported)
+B. Only exterior paint and body style
+C. Only the dashboard colour and trim
+D. Only the driver’s marketing profile
+Answer: A
+Explanation: Textbook review (qualified): A is a bundled course answer; not fully established. Anthropometrics, control shape and locations can affect posture. Control–response compatibility primarily concerns direction/mapping and is not by itself a necessary determinant of posture. The bundled A option is overbroad.
+
+175. What design choices in the design of mining equipment determine an operator's posture? (Check all that apply)
+A. 1. Display type 2. If the operator sits or stands 3. Direction of activation force 4. Location of controls
+B. The colour of the workstation
+C. A longer shift without breaks
+D. A single fixed working height for all users
+Answer: A
+
+176. Check all that apply: what factors in design of a workstation determine an individual’s posture?
+A. Display type
+B. User experience
+C. Grasp type required
+D. User anthropometrics
+E. Location to be reached
+F. Direction of force application
+G. Ease of assembly
+Answer: A, C, D, E, F
+Explanation: The study bank marks this answer as provisional.
+
+177. Why are prolonged static work postures often a problem?
+A. They always increase precision
+B. They can cause sustained muscle loading and discomfort
+C. They eliminate fatigue
+D. They improve circulation without movement
+Answer: B
+
+178. A workstation forces frequent neck rotation to read a display. What is the best first design change?
+A. Add training to tolerate twisting
+B. Reposition the display into a comfortable viewing zone
+C. Increase task pace
+D. Add a larger warning sign only
+Answer: B
+
+179. Which is generally preferable for a desk used by people of different statures?
+A. One fixed height for everybody
+B. Adjustable working height
+C. Working surface as high as possible
+D. No consideration of sitting or standing
+Answer: B
+
+180. Which is a likely advantage of alternating between sitting and standing?
+A. It keeps one posture static all day
+B. It provides variation in muscular loading
+C. It makes all work tasks identical
+D. It avoids the need for work design
+Answer: B
+
+181. An operator must reach far forward every 20 seconds for a frequently used tool. What is the ergonomic issue?
+A. Good location coding
+B. Repeated awkward reach and shoulder loading
+C. Excess working memory
+D. Noise dose
+Answer: B
+
+182. Which statement about ideal working height is most accurate?
+A. One universal height is correct for every task
+B. Height should depend on user dimensions and task requirements
+C. Height is unrelated to elbow position
+D. A lower surface always improves precision
+Answer: B
+
+183. An assessor records trunk bending, arm elevation, and wrist deviation during work. What is being evaluated?
+A. Work posture and musculoskeletal exposure
+B. Ear adaptation
+C. Screen resolution
+D. Financial cost-benefit
+Answer: A
+
+184. What is a risk of a non-adjustable seat that leaves a shorter user’s feet hanging?
+A. Better support for everybody
+B. Poor lower-limb support and possible discomfort
+C. Improved visual acuity
+D. Lower noise
+Answer: B
+
+## Chapter 11 — Repetitive Motion Injury and Design of Hand Tools
+
+185. Carpal Tunnel Syndrome is caused by compression of which nerve
+A. Brachial nerve
+B. Ulnar nerve
+C. Radial nerve
+D. Median nerve
+Answer: D
+
+186. How can hand tool design help prevent vibration induced injuries
+A. Use only cylindrical grips to provide better operator control
+B. Design handles with rough and rigid surfaces to minimize vibration transmission
+C. Increase vibration frequencies in the range of 50 to 100 Hz for better operator alertness
+D. Minimize vibration, particularly in the range of 50 to 100 Hz
+Answer: D
+
+187. How can Repetitive Motion Injury be minimized in process engineering
+A. Allowing machinery to do repetitive tasks and variable tasks to human operators
+B. Providing fixtures that hold parts together during assembly
+C. Reducing work pace and time pressure for operators
+D. Using cylindrical grips for hand tools
+Answer: A
+Explanation: Textbook review (qualified): A, B, C are all supported interventions. The book explicitly lists automation of repetitive tasks, fixtures, and reduced time pressure under process engineering. If the intended item is single-choice, A is valid but not uniquely supported.
+
+188. Which of the following is not a recommended guideline for hand tools?
+A. Increase the grip thickness for precision grips
+B. Avoid vibration in the range of 50 to 100 Hz
+C. Eliminate pinching hazards
+D. Design handles for use by either hand
+Answer: A
+
+189. Check all that apply. Who experiences financial losses due to occupational musculoskeletal disorders at a given company?
+A. Ergonomics Consultants
+B. Society
+C. Labour Lawyers
+D. Employees
+E. The Company
+Answer: D, E
+Explanation: Textbook review (incomplete): B, D, E — Society; Employees; The Company. The original excludes society. Occupational disorders can impose worker, employer and societal/compensation costs. This broader selection is a cost-bearing inference; Helander does not give this exact checkbox list.
+
+190. Psychological factors can play a role in the reporting of Repetitive Motion Injury. Which statement is true regarding this?
+A. Psychological factors are more significant in non work related injuries
+B. Colleagues experiencing problems can influence how individuals perceive their symptoms
+C. Psychological factors have no impact on injury reporting
+D. Reporting RMI is widely accepted in society but it has no real impact on injury rates
+Answer: B
+
+191. Which set correctly pairs layout problems with likely musculoskeletal effects?
+A. Replacing rest breaks with faster work
+B. Low access height → back bending; twisting viewpoint → neck strain; high reach → shoulder strain; wrist deviation → wrist strain
+C. Only reducing exposure to light
+D. Only the colour of the hand tool
+Answer: B
+
+192. Why is it important for hand tools to fit the user and hand?
+A. To increase the speed of work processes.
+B. To prevent operators from using their non-dominant hand.
+C. To ensure operator comfort, safety, and efficiency.
+D. To make the hand tools suitable for all types of tasks.
+Answer: C
+
+193. Check all that apply: What are the sources of MSDs in the workplace?
+A. Vibration
+B. Engineering
+C. Repetitive movements
+D. Force
+E. Prolonged efforts
+Answer: A, C, D, E
+
+194. When selecting hand tools it is important to ensure the tool you select:
+A. Does not cause injury
+B. Is suited to the task
+C. Fits the hand
+D. All of these options
+Answer: D
+
+195. Which of these is a type of tissue that might be subject to a repetitive strain injury?
+A. Eye lenses, hair follicles, nails, and pupil size
+B. Nerves, ligaments, muscles and tendons
+C. Veins, the spine, skin colour, and hearing
+D. Low-back region, elbow region, neck region, and height
+Answer: B
+
+196. Check all that apply: Who experiences financial losses due to occupational MSDs at a given company?
+A. The company
+B. Employees
+C. Society
+D. Labour lawyers
+Answer: A, B
+Explanation: Textbook review (incomplete): A, B, C — The company; Employees; Society. Same limitation as Ch. 11 Q5: society can bear costs. The precise quiz selection is not directly enumerated in the book.
+
+197. Which grip is used when a tool is held between the thumb and finger inside the hand?
+A. Cylindrical grip
+B. Precision grip
+C. Pistol grip
+D. Power grip
+Answer: B
+
+198. Musculoskeletal Disorders are a serious and expensive problem for business. These disorders are caused by: (select all that apply)
+A. Pricing decisions, brand identity and packaging graphics
+B. Only an operator’s age without considering tasks
+C. Awkward posture, excessive force and repetitive tasks
+D. Lighting colour, display type and visual acuity
+Answer: C
+
+199. In the context of this course, what does the term MSD refer to?
+A. Muscle system design
+B. Musculoskeletal disability
+C. Musculoskeletal disorder
+D. Mixed system diagram
+Answer: C
+Explanation: The study bank marks this answer as provisional.
+
+200. Carpal tunnel syndrome involves compression of which nerve?
+A. Optic nerve
+B. Median nerve
+C. Auditory nerve
+D. Sciatic nerve at the ankle
+Answer: B
+
+201. Which grip is generally used for forceful whole-hand grasping?
+A. Precision pinch
+B. Power grip
+C. Fingertip-only grip
+D. No grasp
+Answer: B
+
+202. Which grip is more suitable for delicate manipulation of a small component?
+A. Precision grip
+B. Power-only fist grip
+C. Palm impact
+D. Unsupported wrist grip
+Answer: A
+
+203. What is a core hand-tool design guideline?
+A. Force repeated ulnar deviation
+B. Maintain a more neutral wrist where possible
+C. Prefer intense vibration
+D. Use one handle size for every hand
+Answer: B
+
+204. What combination elevates repetitive motion injury risk?
+A. Low force, varied movements, adequate recovery
+B. High repetition, force, awkward posture, inadequate rest
+C. Adequate breaks and neutral joints
+D. Reduced force and reduced repetition
+Answer: B
+
+205. A handheld power tool produces vibration in a sensitive frequency band, causing finger numbness. Which injury is relevant?
+A. Raynaud’s/white finger disease
+B. Refractive error
+C. Night blindness
+D. Conductive hearing loss
+Answer: A
+
+206. An assembly task involves thousands of identical forceful wrist movements daily. Which process change is most directly protective?
+A. Increase pace
+B. Automate or redistribute repetitive work and include recovery
+C. Reduce lighting
+D. Remove workstation adjustments
+Answer: B
+
+207. What are the three broad conditions a hand tool should meet, according to Helander?
+A. Lowest price, highest speed, heaviest mass
+B. Fit the task, fit the user/hand, avoid injury
+C. Use only one shape, only one colour, only one size
+D. Maximize vibration, force, and wrist bend
+Answer: B
+
+## Chapter 13 — Noise and Vibration
+
+208. What is a typical noise level in busy traffic?
+A. 65 dBA
+B. 105 dBA
+C. 1000 Hz
+D. 5 dBA
+E. 500 Hz
+F. 45 dBA
+Answer: A
+Explanation: Textbook review (qualified): A is approximate/context-dependent. 65 dBA is the book’s “automobile at 20 m” value, not a universal busy-traffic level.
+
+209. According to the Yerkes Dodson Law exposure to noise will:
+A. Lead to hearing loss in the same frequencies as the noise
+B. Interfere with cognitive tasks
+C. Decrease psychological arousal
+D. Increase psychological arousal
+E. Interfere with skills based tasks
+Answer: D
+
+210. What is the noise level exposure limit in Ontario for 8 hours exposure?
+A. 87 dBA
+B. 95 dBA
+C. 85 dBA
+D. 90 dBA
+E. 80 dBA
+Answer: C
+Explanation: Textbook review (outside textbook): C retained; Ontario rule not checked from this textbook. The textbook presents a historical US 90-dBA/8-hour and 5-dBA exchange-rate table. It cannot independently verify the Ontario legal limit. No current regulatory verification is claimed.
+
+211. What is the recommended priority order for reducing noise in a facility?
+A. Plan ahead to avoid exposure, then address the source, transmission path, and finally use PPE
+B. Start with hearing protectors, then relocate the worker, leaving the source unchanged
+C. Always treat the room acoustics before considering the noise source
+D. Provide hearing protectors only; no other controls are needed
+Answer: A
+
+212. What problems are associated with exposure to high levels of noise at work?
+A. Discomfort
+B. Musculoskeletal disorders
+C. Communications problems
+D. Reduced precision
+E. Stress
+F. Hearing loss ·,
+Answer: D
+Explanation: Textbook review (incomplete): A, C, D, E, F; D is task-dependent. Discomfort, communication problems, stress and hearing loss are important consequences. Reduced precision can occur in some tasks, but the book says motor performance is rarely affected; it is not a universal effect.
+
+213. Your jurisdiction has an 8 hour noise exposure limit of 85 dBA and an exchange rate of 3 dBA. How many hours of exposure are permitted if the noise level is 91 dBA?
+A. 8 hours
+B. 2 hours
+C. 4 hours
+D. 10 hours
+E. 5 hours
+Answer: B
+
+214. Which value was selected in the original sound-level question? (Original scenario is missing.)
+A. 45 dBA
+B. 85 dBA
+C. 105 dBA
+D. 65 dBA
+Answer: D
+Explanation: The study bank marks this answer as provisional. Textbook review (unverifiable): Missing scenario. There is no actual noise-source scenario to verify. Retaining a selected 65-dBA value does not establish its correctness.
+
+215. Which effects can excessive noise cause? List all the effects selected in the original multiple-select question.
+A. Improved concentration; improved hearing sensitivity; reduced task stress
+B. Noise-induced hearing loss; reduced need for communication; improved reaction precision
+C. Hearing loss; improved muscle strength; increased visual acuity
+D. Reduced precision; stress; discomfort; hearing loss; communication problems. Do not select MSDs.
+Answer: D
+Explanation: Textbook review (qualified): D. The listed effects are plausible possibilities, but reduced precision is task-dependent, not a guaranteed effect of noise. Helander explicitly cautions that performance findings vary.
+
+216. What units are Sound levels measured in?
+A. Hertz (Hz)
+B. Decibels (dB), often A-weighted dBA
+C. Lux (lx)
+D. Degrees Celsius (°C)
+Answer: B
+
+217. What would the noise level be in a quiet home?
+A. Approximately 40 dBA
+B. Approximately 85 dBA
+C. Approximately 110 dBA
+D. Approximately 140 dBA
+Answer: A
+Explanation: Textbook review (qualified): A is closest approximation. The textbook says 42 dBA in a quiet home; approximately 40 dBA is reasonable.
+
+218. Why is noise measured using weighted the ‘A’, ‘B’ and ‘C’ scales?
+A. To convert all noise measurements to frequency in hertz
+B. To calculate the temperature of a sound source
+C. To reflect variations in human hearing sensitivity across frequencies
+D. To show the distance to the nearest wall
+Answer: C
+
+219. Which of these aspects has the greatest impact on risk of hearing loss?
+A. Duration of exposure
+B. Colour of the noise source
+C. Whether a machine is manufactured locally
+D. Brand of protective clothing
+Answer: A
+Explanation: Textbook review (qualified): A among these choices; not a universal largest factor. Duration is the only meaningful factor offered, but intensity, frequency and duration all matter. The textbook does not rank duration alone as universally greatest.
+
+220. Which of these noise levels might you find during the takeoff of an airplane?
+A. 1200 Hz Y
+B. 135 dB
+C. 60 dBa
+D. 10,000 Hz
+E. 105 dBa
+Answer: B
+Explanation: Textbook review (correction): No exact match: textbook gives 125 dBA. The original 135 dB is not Helander’s stated near-jet-takeoff value. It may be physically possible in another setting, but it is not verified by this table.
+
+221. What problems are associated with exposure to high levels of noise at work? (select all that apply)
+A. Reduced precision
+B. Stress
+C. Discomfort
+D. Hearing loss
+E. Communication problems
+F. Better speech intelligibility
+G. Musculoskeletal disorders as a direct auditory effect
+Answer: A, B, C, D, E
+Explanation: Textbook review (qualified): A, B, C, D, E. The listed effects are plausible possibilities, but reduced precision is task-dependent, not a guaranteed effect of noise. Helander explicitly cautions that performance findings vary.
+
+222. Which structure in the ear converts sound energy into neural signals?
+A. Cochlea
+B. Semicircular canals
+C. Eardrum
+D. Auditory canal
+Answer: A
+
+223. This structure of the ear is responsible for detecting separate sound frequencies and converting those to neural signals.
+A. Auditory canal
+B. Anvil (incus)
+C. Semicircular canals
+D. Cochlea
+E. Eardrum
+Answer: D
+
+224. What is the recommended priority sequence for noise reduction strategies in the design of a facility? (identify priority sequence)
+A. Issue earplugs first, then consider equipment changes
+B. Avoid noise, reduce it at its source, reduce transmission, then use hearing protection
+C. Add louder warning alarms, then reduce machine maintenance
+D. Increase room reverberation before identifying the source
+Answer: B
+
+225. What ear structure separates sound frequencies and transduces them into neural signals?
+A. Eardrum
+B. Cochlea.
+C. Semicircular canals
+D. Anvil (incus)
+Answer: B
+
+226. This structure of the ear is responsible for our sense of balance:
+A. Cochlea
+B. Anvil
+C. Semicircular canals
+D. Auditory canal
+E. Eardrum
+Answer: C
+Explanation: The study bank marks this answer as provisional.
+
+227. This structure of the ear is responsible for translating sound energy to vibration energy
+A. Eardrum
+B. Semicircular canals
+C. Cochlea
+D. Auditory canal
+E. Anvil
+Answer: A
+Explanation: The study bank marks this answer as provisional.
+
+228. This structure in the ear is responsible for transferring sound energy from the environment to the sensory apparatus of the ear
+A. Eardrum
+B. Semicircular canals
+C. Cochlea
+D. Auditory canal
+E. Anvil
+Answer: E
+Explanation: The study bank marks this answer as provisional. Textbook review (ambiguous): D) Auditory canal is the better external-transfer answer. The external auditory canal conducts environmental sound toward the eardrum; the incus relays vibration within the middle-ear chain. “Sensory apparatus” is vague, so the original E is not securely supported.
+
+229. Which is NOT one of the main noise problems identified in the chapter?
+A. Hearing loss
+B. Communication interference
+C. Annoyance
+D. Guaranteed improved vision
+Answer: D
+
+230. If an 85-dBA, 8-hour limit uses a 3-dBA exchange rate, what is the limit at 88 dBA?
+A. 16 hours
+B. 8 hours
+C. 4 hours _
+D. 1 hour
+Answer: C
+
+231. Under the same 85-dBA, 8-hour, 3-dBA rule, what is the limit at 91 dBA?
+A. 8 hours
+B. 4 hours
+C. 2 hours
+D. 30 minutes
+Answer: C
+
+232. Which is the highest-priority control of an identified noise hazard?
+A. Earplugs as first and only control
+B. Avoid or eliminate the noise source where feasible
+C. Increase exposure time
+D. Tell staff to ignore noise
+Answer: B
+
+233. What tool measures a worker’s accumulated noise exposure over the day?
+A. Light meter
+B. Noise dosimeter
+C. Vernier caliper
+D. Force plate
+Answer: B
+
+234. Which part of the auditory system separates sound frequencies and transduces them to nerve activity?
+A. Cochlea
+B. Semicircular canals
+C. Pinna only
+D. Eustachian tube
+Answer: A
+
+235. Which statement about exchange rates is correct when comparing the bank to Helander Chapter 13?
+A. Every source always uses 3 dBA
+B. Check the stated standard because the textbook example uses a different exposure table than the bank’s 3-dBA Ontario questions
+C. Noise doses never depend on time
+D. The rate is the same as sound frequency
+Answer: B
+
+236. A construction worker experiences vibrating tool handles rather than an oscillating vehicle seat. What exposure category fits best?
+A. Whole-body vibration
+B. Segmental hand–arm vibration
+C. Visual glare
+D. Airborne chemical exposure
+Answer: B
+
+## Course-specific design methods
+
+237. An embodiment is
+A. The physical sketch of a design concept
+B. A particular part or sub assembly of a product described by computer aided design drawings
+C. An off the shelf product that can be used in your design
+D. A principle, technology, or class of mechanism that can satisfy the necessary requirements
+Answer: D
+
+238. A usage scenario describes
+A. The targeted users of an intervention
+B. The situation in which an intervention will be used
+C. The list of steps users will follow to use an intervention
+D. The list of steps users will follow to set up, use, and put away an intervention
+Answer: D
+
+239. An internal requirement is one that
+A. Is independent of all embodiments
+B. Is dependent on aspects of the intervention already determined by the designers
+C. Broadly defines the designers’ strategy
+D. Concerns the external appearance of the intervention
+Answer: B
+
+240. A Usage Scenario is best described as:
+A. A list of steps to use an intervention
+B. A list of steps covering the setup, use, and put-away tasks to use an intervention
+C. A list of requirements that all users must meet to use an intervention
+D. A list of steps to build an intervention so that all requirements are satisfied
+Answer: B
+
+241. Which of the following is not an embodiment?
+A. An empty 200 millilitre glass bottle of Coca Cola
+B. A slider crank mechanism
+C. An Apple Magic Mouse
+D. Heat dissipation by radiative heat transfer
+Answer: D
+
+242. In detailed design, the principal focus is on
+A. Distribution and sales
+B. Operation of assembly
+C. Size, shape, aesthetics, and marketing of the product
+D. Size, shape, and material selection of parts
+Answer: D
+
+243. Which statement below is not true of design concepts?
+A. Design concepts are not to scale
+B. Design concepts include an embodiment for each sub system
+C. Design concepts must satisfy all requirements
+D. Design concepts include specification of materials used
+Answer: D
+
+244. Which of the following is not an aspect of a Situation Scan?
+A. Goals
+B. Strategy
+C. Attributes
+D. Users
+Answer: B
+Explanation: The study bank marks this answer as bank answer disputed.
+
+245. In a System Identification Matrix, each row captures a blank
+A. Function
+B. Subsystem
+C. Structure
+D. Embodiment O
+Answer: B
+
+246. A Morphological Chart captures what two types of information?
+A. Functions and behaviours
+B. Functions and embodiments
+C. Embodiments and use cases
+D. Behaviours and embodiments
+Answer: B
+
+247. The main loop of designing in this course starts with which step?
+A. Critique
+B. Propose
+C. Study
+D. None of the other answers
+Answer: C
+
+248. The phrase “A surgeon goes to work on a rainy day” is an example of:
+A. the title of a Situated Use Case
+B. an embodiment
+C. a step in a Usage Scenario
+D. a Requirement
+Answer: A
+
+249. What is a common reason for management to implement safety legislation?
+A. To improve workplace productivity
+B. To comply with government regulations
+C. To meet industry standards
+D. To reduce employee morale
+Answer: B
+
+250. Which of the following statements about Integrated Concepts is incorrect?
+A. An Integrated Concept is the most economical concept, regardless of quality
+B. An Integrated Concept may look nothing like any of the initial concepts
+C. An Integrated Concept satisfies all the Requirements
+D. An Integrated Concept addresses the human factor needs of all Personas in their respective Situated Use Cases
+Answer: A
+
+251. We tend to pay more attention to larger or brighter signals than to weaker, smaller ones. This is an example of
+A. Reverse Causal Reasoning
+B. Salience Bias
+C. Confirmation bias
+D. A perceptual bias
+E. A cognitive bias
+Answer: B
+
+252. A morphological chart that lists five embodiments in each of four rows implies how many design concepts in total?
+A. 256
+B. 20
+C. 100
+D. 625
+E. 9
+Answer: D
+
+253. Which of these are good sources of data to understand the current situation for your reference design (check all that apply)?
+A. Visual Inspection
+B. Managers
+C. Assembly Personnel
+D. Documentation and Records
+E. Trials, User Tests and Experiments
+F. Users of all types
+Answer: A, B, C, D, E, F
+
+254. When phone numbers changed to include the area code for example to be 416 979 5000 what problem did that create for the average person trying to enter a number they read from a screen?
+A. The long term memory became obsolete
+B. The extra digits loaded the cognitive processor more
+C. The number of digits exceeded average short term memory capacity of 5
+D. The visual processor became overloaded due to extra digits
+E. The number of digits exceeded average short term memory capacity of 7
+Answer: E
+
+255. Assume a team has determined that the following feature of a concept has been identified for inclusion in an Integrated Concept for a food blender: machinery shall be to the side of the container, rather than below it, to lower the overall height of the intervention. In the context of this course, which of the following best describes the users targeted by this feature?
+A. People interested in novel designs _
+B. People who want to impress their friends
+C. People who cannot raise their arms very high
+D. People who are heavier than average
+Answer: C
+
+256. What is a situated use case?
+A. A brief description of a particular setting in which an intervention is used by a persona.
+B. An abstract marketing description with no user context
+C. A list of physical dimensions for the product
+D. A list of materials and manufacturing processes
+Answer: A
+
+257. What two things are compared when evaluating a person's fit to a task?
+A. User income and advertising budget
+B. Machine horsepower and production cost
+C. Operator capabilities and task demands.
+D. Panel colour and resale value
+Answer: C
+
+258. Which four activities were identified in the human-performance question?
+A. Vision, cognitive, motor, emotional
+B. Seeing, perceiving, acting, thinking
+C. Sensing, thinking, deciding, feeling
+D. Physical, mental, perceptual, cognitive
+E. Vision, cognitive, perception, emotional
+Answer: B
+
+259. Which interface style lets users interact directly with visible objects?
+A. Command-line-only interface
+B. Paper-only workflow
+C. Hidden gesture interface with no visible controls
+D. Direct manipulation.
+Answer: D
+
+260. Which statement gives a measurable mass limit for the proposed intervention?
+A. The mass should be minimized where possible
+B. The product should have a low mass
+C. The total mass of the intervention must be less than 100 kg.
+D. The design should be lightweight
+Answer: C
+
+261. In a situated use case involving a person who lives upstairs, what difficulty could arise when storing or moving a human-powered urban vehicle (HPUV)?
+A. The machine may have a large logo
+B. Getting an HPUV down the stairs will be challenging.
+C. The device may have too many decorative colours
+D. The paint may fade during storage
+Answer: B
+
+262. What is the name of the loop that describes a person's interaction with a machine?
+A. Marketing feedback loop
+B. Product lifecycle loop
+C. Human–Machine Interaction Loop.
+D. Financial cost loop
+Answer: C
+
+263. Which statement explicitly prescribes using an electric motor in the intervention?
+A. The intervention must transfer energy to its load
+B. The intervention should not prescribe a power source
+C. The intervention must include an electric motor
+D. The intervention must be capable of acceleration
+Answer: C
+
+264. In the skill–rule–knowledge model, which behavior level describes automatic, practiced actions?
+A. Knowledge-based behaviour
+B. Skill-based behaviour
+C. Rule-based behaviour
+D. Deliberate problem solving for a novel situation
+Answer: B
+
+265. What was the previously selected process-related answer? (Original question stem is missing.)
+A. User testing
+B. Cognitive walkthrough
+C. Market analysis
+D. Iterative prototyping
+Answer: C
+Explanation: Textbook review (unverifiable): Missing original scenario/stem. The bank explicitly says the original stem or scenario is missing. The selected answer cannot be validated.
+
+266. Which activity was previously classified as skill-based behaviour? (Original classification stem is missing.)
+A. Solving an unfamiliar mechanical failure
+B. Inventing a product architecture
+C. Reading a new technical manual for the first time
+D. Performing a concert
+Answer: D
+Explanation: Textbook review (qualified): D under the assumed skill-based question. A practiced concert performance can be skill-based, but the original classification stem is missing; the reconstruction is not independently verified.
+
+267. In a situated use case, what would the phrase “A surgeon goes to work on a rainy day” most appropriately represent?
+A. The title of a Situated Use Case
+B. A technical design constraint
+C. A manufacturing tolerance
+D. An assembly operation
+Answer: A
+
+268. Which profession was the answer in the original occupation question? (Original scenario is missing.)
+A. Doctor
+B. Pharmacist
+C. Nurse
+D. Cleaning staff
+Answer: B
+Explanation: Textbook review (unverifiable): Missing original scenario/stem. The bank explicitly says the original stem or scenario is missing. The selected answer cannot be validated.
+
+269. What is an advantage of evaluating a design against several criteria at the same time?
+A. It removes the need to compare design options
+B. It guarantees that a product has no usability errors
+C. It allows multiple design criteria to be considered simultaneously.
+D. It ensures only the lowest-cost feature is selected
+Answer: C
+
+270. A product requirement derived solely from the conditions in which it will be used originates from which source?
+A. A selected motor technology
+B. The manufacturing cost only
+C. The environment and context of use
+D. An already completed engineering drawing
+Answer: C
+
+271. A situational requirement is one that:
+A. involves only the object being designed.
+B. broadly defines the designers' strategy.
+C. concerns only the shape, material, and size of the intervention.
+D. arises only from considerations of the environment/context of the design problem.
+Answer: D
+
+272. Who is NOT a co-user of a hospital bed?
+A. Nurse
+B. Cleaning staff
+C. Patient
+D. Doctor
+E. Visitors / family
+F. Pharmacist
+Answer: F
+
+273. Which of the following is not a proper functional requirement?
+A. The intervention must protect its users
+B. The intervention must lift people and cargo
+C. The intervention must have an electric motor (prescribes an implementation)
+D. The intervention must accelerate
+Answer: C
+
+274. Which of the following is NOT a requirement as defined in this course?
+A. The total mass of the intervention must be less than 100kg.
+B. The intervention's minimum turning radius must be at most 2m.
+C. The intervention must remain operational after exposure to voltages of up to 1kV.
+D. Minimise the number of parts in the intervention.
+Answer: D
+
+275. A Persona captures:
+A. none of the other answers.
+B. only the anthropometric data of a hypothetical user.
+C. a description of the character of an actual, real human user.
+D. the non-quantifiable aspects of a hypothetical user's character.
+Answer: D
+
+276. What are tools good for?
+A. Helping the user apply force
+B. Extending reach or access to a workpiece
+C. Making some operations more accurate
+D. All of the above
+Answer: D
+Explanation: The study bank marks this answer as provisional.
+
+277. The speed-accuracy trade-off (SATO) suggests that:
+A. Increasing speed always leads to reduced errors
+B. Increasing speed often leads to increased errors
+C. Speed and accuracy are positively correlated
+D. Accuracy is independent of speed
+Answer: B
+
+278. The figure above from Miles and Swift (1998) shows that:
+A. Changes to a product concept are easiest before detailed implementation
+B. It is equally easy to change designs during every phase
+C. Changes are cheapest after manufacturing has started
+D. Concept-stage changes are harder than late production changes
+Answer: A
+
+279. In engineering systems, flows between systems can be flows of:
+A. Mass, energy, information, or money
+B. Only information and no physical material
+C. Only mass and no energy
+D. Only money and no physical outputs
+Answer: A
+
+280. Which of the following is NOT an embodiment? (Check all that apply.)
+A. Keep the user cool during operation
+B. Provide motion to the output shaft
+C. A slider–crank mechanism
+D. Dissipating heat through radiation
+Answer: A, B
+Explanation: The study bank marks this answer as bank answer disputed.
+
+281. A morphological chart lists the embodiments that manifest __________..
+A. systems
+B. functions
+C. structures
+D. behaviours
+Answer: B
+
+282. Which of the following requirements does not contain a proper constraint?
+A. The intervention must provide a gripping diameter for human hands of between 1cm and 1.5cm.
+B. The intervention must switch between 110V and 220V electrical supplies automatically.
+C. The intervention must satisfy all ISO 9001 conditions.
+D. The intervention can be any colour.
+Answer: D
+
+283. A customer rates your design as an 8/10 for style. This is an example of:
+A. Subjective and quantitative
+B. Subjective and qualitative
+C. Objective and quantitative
+D. Objective and qualitative
+Answer: A
+
+284. What is the purpose of a checklist analysis in HFE in engineering design processes?
+A. To ensure that all necessary design elements are considered
+B. To evaluate human performance in real-world settings
+C. To identify errors and accidents
+D. To assess physical workload and fatigue
+Answer: A
+
+285. A customer writes a detailed review praising your product in glowing terms. This is
+A. A subjective, qualitative indicator
+B. An objective, quantitative indicator
+C. A subjective, quantitative indicator
+D. An objective, qualitative indicator
+Answer: A
+
+286. For your term projects in MEC325, how many Personas is each team member responsible for?
+A. 4
+B. 3
+C. 1
+D. 2
+E. 0
+F. 5
+Answer: D
+
+287. In terms of MEC325 Project requirements “working set of drawings” for a product includes:
+A. An assembly drawing, and a bill of materials
+B. An assembly drawing, a bill of materials, and part drawings of every part
+C. An assembly drawing, a bill of materials, and part drawings for off-the-shelf parts only
+D. An assembly drawing, a bill of materials, and part drawings for custom parts only
+Answer: D
+
+288. Which of these is a well-phrased example of one or more requirements? (select all that apply)
+A. The vehicle must use no more than 7 L per 100 km
+B. The furnace must maintain 200 ± 10 °C
+C. The product must support a vertical load of at least 100 kg
+D. The vehicle should be impressive
+E. The furnace should work very well
+Answer: A, B, C
+
+289. The order of the three main steps in the iterative design process for this course are, in order:
+A. Critique, Study, Propose
+B. Study, Critique, Propose
+C. Critique, Propose, Study
+D. Study, Propose, Critique
+E. Propose, Study, Critique
+Answer: D
+
+290. How many chunks of information can the typical person, in average, hold in their working memories?
+A. About 2 chunks
+B. About 7 chunks
+C. About 25 chunks
+D. An unlimited number of chunks
+Answer: B
+
+291. Helander suggests that in the design of complex systems, it is necessary to:
+A. Solve the technical issues first
+B. Consider multiple design criteria simultaneously
+C. Focus solely on productivity
+D. Balance the needs of people against costs
+E. Avoid interdisciplinary collaboration
+Answer: B
+
+292. In this course, a design concept includes: a sketch, a brief textual description, and a ___________.
+A. usage situation
+B. situation scan
+C. use case
+D. usage scenario
+Answer: D
+
+293. A weight scale designed for blind users indicates weight using a loud-speaker. This is an example of:
+A. A subjective, quantitative indicator
+B. An objective, qualitative indicator
+C. An objective, quantitative indicator
+D. A subjective, qualitative indicator
+Answer: C
+
+294. When people consider risk of injury or death from different activities they tend to:
+A. People are often more willing to accept voluntary recreational risks than occupational risks
+B. People evaluate voluntary and occupational risks identically in every case
+C. People perceive every occupational risk as harmless
+D. People always choose the activity with the lowest statistical risk
+Answer: A
+
+295. Which of the following could be a well-phrased design issue in the design of a blender? (Select all that apply.)
+A. The blender is easy to repair
+B. The blender costs too much.
+C. The blender is blue.
+D. The blender motor will burn out if the house in which it is being used is struck by lightning.
+E. The speed selection buttons require more force to actuate than the weakest targeted users can exert.
+Answer: E
+Explanation: Textbook review (qualified): E is clear; D depends on relevant lightning exposure. The stem permits multiple selections. E is well specified. D could also describe a genuine issue if lightning exposure is in scope; the textbook does not certify an E-only course key.
+
+296. Which statement best describes the issues faced when considering where to apply ergonomics in the design process.
+A. The cost profile varies by product
+B. Early changes are cheaper because less work must be undone
+C. Early ergonomics application takes time and increases upfront cost
+D. Later changes increase market confusion
+E. Maintenance work always reduces production costs
+F. Later changes are easier when the system is built
+Answer: C
+Explanation: Textbook review (qualified): C is true, but B is also true. Early ergonomics requires upfront work, and late changes are more expensive. The choices do not give a uniquely complete single answer.
+
+297. Each step in a Usage Scenario can be thought of as:
+A. The most detailed possible task a user must perform to use an intervention.
+B. A Human-Machine Interaction Loop.
+C. An overview step of the major tasks a user must execute to use an intervention.
+D. A brief description of a particular "setting" in which an intervention is used by a Persona.
+Answer: B
+
+298. Match the Maintenance Step requirement with the design component in the case of an automobile engine lubrication system.
+A. Fault identification: paint colour; access: manual; manipulability: warning sign; detection: dipstick
+B. Fault identification: training course; access: warranty card; manipulability: dipstick; detection: wrench
+C. Fault identification: wrench; access: dashboard; manipulability: oil colour; detection: oil pan
+D. Fault identification: dipstick; access: reachable oil pan; manipulability: low-torque lid; detection: clear warning feedback
+Answer: D
+Explanation: Textbook review (qualified): D is closest; step labels do not match the textbook exactly. Helander’s sequence is fault identification, testability/troubleshooting, accessibility and manipulation. The bank’s added “detection” step and examples are a course reconstruction.
+
+299. Which type of study involves comparing different groups of workers who received different treatments?
+A. Experimental study
+B. Contextual study
+C. Evaluation study
+D. Validation study
+E. Observational study
+F. Descriptive study
+Answer: A
+
+300. A device is designed to accommodate the population median body size. How many people are excluded by this design?
+A. about 50%
+B. less than 20%
+C. more than 80%
+D. about 10%
+Answer: A
+Explanation: Textbook review (qualified): A only for a one-sided median reach/clearance limit. About half fail a one-sided limit at the median. A device that fits only one exact body size or several dimensions cannot generally be assigned a 50% exclusion rate.
+
+301. If you design your product so that a 5th percentile persona can reach the control panel, what percent of the population are you disabling?
+A. About 20%
+B. 5%
+C. about 2.5%
+D. 95%
+Answer: D
+Explanation: Textbook review (correction): B) 5%. A maximum reach designed for the 5th-percentile person excludes approximately the shortest-reach 5%, not 95%, assuming one measure and the stated target population.
+
+302. We tend to place more weight on information that is consistent with our view than information that conflicts with it. This is an example of:
+A. Confirmation bias
+B. Salience bias
+C. A cognitive bias
+D. A perceptual bias
+E. Reverse causal reasoning
+Answer: A
+
+303. A machine is designed to accommodate the 90%ile in arm reach distance and in hand size. Approximately how many people are excluded by this design?
+A. 20%
+B. 10%
+C. 5%
+D. 18%
+Answer: B
+Explanation: Textbook review (ambiguous): No unique percentage without assumptions. If each dimension independently accommodates 90%, joint accommodation is 0.9 × 0.9 = 81% and exclusion is 19% (about 20%, A). Correlated dimensions change that. A control placed at 90th-percentile maximum reach can instead exclude most users. B is not generally justified.
+
+304. Choose the best word/phrase to fill in the blank. An integrated design concept brings together the best __________ of the individual design concepts.
+A. structures
+B. embodiments
+C. features
+D. constraints
+Answer: C
+
+305. Fill in the blank: In “design by analogy”, a designer seeks another entity that is _____________ equivalent to the system the designer seeks to design.
+A. Teleologically
+B. Structurally
+C. Economically
+D. Functionally
+Answer: D
+
+306. In the context of the Yerkes-Dodson Law, increases in a person’s psychological arousal states will have what effect on task performance?
+A. It must increase performance at every level of arousal
+B. It must reduce performance whenever arousal rises
+C. The effect depends on the present level of arousal and the task
+D. It is unrelated to performance
+Answer: C
+
+307. Your manager suggests “let’s just do the HF stuff at the end of design.” What does our knowledge of including human factors in the design process say about this idea?
+A. Human factors cannot be used before a prototype exists
+B. Later changes are always cheaper than early changes
+C. Design changes typically cost more when made later
+D. Human factors only affects product appearance
+Answer: C
+
+308. A hospital starts buying cookies securely wrapped in plastic pouches. Patients are unable to open the packages and so stop eating them leading to reduced nutrition. What kind of HF problem is this?
+A. A lack of nutritional knowledge
+B. A problem with medication dosing
+C. A problem with hearing
+D. A packaging/access problem
+Answer: D
+
+309. The dose information on medicine is written on the side of a small bottle in a small font leading a user with limited vision to take the wrong dose of medication. This is an example of what kind of HF challenge?
+A. A vibration problem
+B. A perceptual problem
+C. A production cost problem
+D. A strength limitation
+Answer: B
+
+310. You are beginning to design a new product and want to understand needs in your user groups better. At this point there is no reference design, so you don't know what the needs might include. What kinds of methods could you use to learn what users need? (tick all that apply)
+A. Observational studies
+B. Quantitative questionnaires
+C. Interviews
+D. survey
+E. survey using a five point scale
+F. focus group
+G. Experiment
+Answer: C, F
+Explanation: Textbook review (incomplete): A, C, F are defensible exploratory methods. Observational/contextual studies can reveal unmet needs even without a reference design. Interviews and focus groups are reasonable, but excluding observation is not supported. Broad “survey” wording may also allow exploratory questions; exact course selection remains uncertain.
+
+311. Consider the following Situated Use Case: SUC 1 Going to work using a human powered urban vehicle (HPUV). Owner Kirk Description A user who lives on the top floor of an old five-storey apartment building is going to work on a rainy day. For the SUC above, Identify the best reason that may make the location of the user's home matter.
+A. Transporting the HPUV down several flights of stairs may be difficult
+B. The bicycle colour may be unpopular
+C. The person might prefer a different phone
+D. An advertising campaign may be expensive
+Answer: A
+
+312. Older patients cannot open sealed cookie wrappers and stop eating. What type of HF problem is this?
+A. Packaging problem (physical access is involved).
+B. A marketing problem
+C. An audio perception problem
+D. A lighting problem
+Answer: A
+
+313. Which statement correctly distinguishes a Usage Scenario from a Situated Use Case?
+A. A usage scenario is a parts list
+B. A usage scenario lists steps for use; a situated use case describes the setting and persona
+C. A usage scenario is only a manufacturing process
+D. A usage scenario is the complete sequence of setup, use, and put-away tasks
+Answer: B
+Explanation: The study bank marks this answer as bank answer disputed.
+
+314. Which requirement lacks a meaningful constraint: lift no more than 1000 kg; decelerate in 20m; 2mm fillet; generate up to 300W?
+A. Decelerate from 40 km/h to zero within 20 m
+B. Use a 2 mm fillet on all convex external edges
+C. Lift no more than 1000 kg
+D. Generate up to 300 W (ambiguous minimum performance).
+Answer: D
+
+315. Dose instructions on a small medicine bottle are too small for a person with limited vision. Which HF challenge is illustrated?
+A. A noise problem
+B. Perceptual problem.
+C. A material-strength problem
+D. A motor-control problem
+Answer: B
+
+316. INCLUSIVE DESIGN: In our guest lecture on inclusive design, barriers for people with limitations - leading to disability in their daily lives - can be caused by:
+A. Only political preferences
+B. Attitudinal, systemic, and physical barriers
+C. Only personal strength limits
+D. Only product price and branding
+Answer: B
+Explanation: The study bank marks this answer as provisional.
+
+317. When constructing a system identification matrix, which kinds of requirements are used?
+A. Product characteristics
+B. All of the above
+C. Constraints
+D. Functional requirements
+Answer: D
+
+318. The statement “the product must resist corrosion” is an example of: (pick one)
+A. Constraint
+B. None of the above
+C. Title for a situated use case
+D. Product characteristic
+E. Functional requirement
+Answer: E
+
+319. Situated use case vs usage scenario Which of the following is true?
+A. SUCs and Usage Scenarios are both always flowcharts
+B. SUCs determine specific cases in which a Usage Scenario is applied
+C. SUCs reference personas, but Usage Scenarios must never reference personas
+D. Usage Scenarios omit materials, but SUCs must specify materials
+Answer: B
+
+320. When professional designers were studied; what was observed when they used “disability simulators” to examine their design problem, compared to just examining the design directly?
+A. They discovered many more problems and barriers
+B. They discovered a few more problems and barriers
+C. They discovered about the same number of problems
+D. They discovered a few less problems and barriers
+E. They discovered far fewer problems and barriers
+Answer: A
+Explanation: The study bank marks this answer as provisional.
+
+321. In terms of MEC325, an “inconsistent embodiment” is:
+A. An embodiment that is incompatible with another embodiment in another system
+B. An embodiment that is incompatible with another embodiment in the same system
+C. An embodiment that makes no sense for a given project
+D. An embodiment that embodies the same principle or technology as another embodiment
+Answer: B
+Explanation: The study bank marks this answer as provisional.
+
+322. When iterating between concept evaluation (with decision matrices) and concept refinement, one must:
+A. Never create new concepts from the morphological chart
+B. Use promising aspects of weaker concepts to improve higher-ranked concepts
+C. Delete all concepts except top-ranked ones
+D. Report decision-matrix results to at least three significant digits
+Answer: B
+
+323. A usage scenario diagram is divided into three regions, or lanes, namely:
+A. Conceptualize, implement, use
+B. Purchase, use, throwaway
+C. Set up, use, put away
+D. Design, manufacturing, sales
+Answer: C
+Explanation: The study bank marks this answer as provisional.
+
+324. The statement “minimize the number of parts in the product” is an example of:
+A. Product characteristic
+B. Functional requirement
+C. Title for a Situated Use Case
+D. Constraint
+E. None of the above
+Answer: E
+Explanation: The study bank marks this answer as provisional.
+
+325. To whom should you talk elicit requirements for your design of a novel product? (check all that apply)
+A. Investors
+B. Marketing and sales
+C. Users
+D. Production supervisors
+E. Disassembly engineers
+Answer: A, B, C, D, E
+
+326. Which phrase best describes a Situated Use Case (SUC)?
+A. Complete product bill of materials
+B. Specific user and context of use
+C. Machine performance equation only
+D. Sequence of all manufacturing steps
+Answer: B
+
+327. Which sequence best represents the course’s major iterative design cycle?
+A. Critique → Study → Propose
+B. Study → Propose → Critique
+C. Propose → Sell → Advertise
+D. Design → Ignore users → Ship
+Answer: B
+
+328. A usage scenario for a cart is written to cover what parts of the use process?
+A. Advertising alone
+B. Setup, use, and put-away
+C. Only material selection
+D. Competitive pricing only
+Answer: B
+
+329. A morphological chart has four independent functions with three candidate embodiments each. How many theoretical concepts?
+A. 7
+B. 12
+C. 64
+D. 81
+Answer: D
+
+330. Which pairing is correct for a morphological chart?
+A. Functions = how; embodiments = who
+B. Functions = what a design must do; embodiments = possible means
+C. Functions = product prices; embodiments = testing dates
+D. Functions = users; embodiments = survey scores
+Answer: B
+
+331. Which statement most clearly prescribes an embodiment rather than a desired function?
+A. The intervention must move a person vertically
+B. The intervention must have an electric motor
+C. The intervention must protect users
+D. The intervention must support 100 kg
+Answer: B
+
+332. A requirement reads “The product should be lightweight.” What is the major problem?
+A. It already has a precise numeric constraint
+B. It is not testable without a defined mass limit
+C. It states a known failure mode
+D. It specifies a control interface
+Answer: B
+
+333. Which answer correctly distinguishes situational and internal requirements?
+A. Both are always selected after detailed CAD
+B. Situational requirements arise from user/context/task; internal ones arise from design choices already made
+C. Internal requirements come only from weather
+D. Situational requirements must name a motor
+Answer: B
+
+## Chapter 17 — Design for Manufacture and Maintenance
+
+334. What is the significance of using part feeders in manual assembly?
+A. They increase assembly complexity
+B. They reduce the need for manual assembly entirely
+C. They simplify positioning and relax accuracy requirements
+D. They make positioning and accuracy requirements more stringent
+Answer: C
+Explanation: Textbook review (qualified): C is closest, but wording conflates two aids. Part feeders simplify presentation and grasping. The exact wording “simplify positioning and relax accuracy requirements” is used for slotted mating holes, not feeders.
+
+335. Which design principle focuses on the spatial layout of a workstation to ease assembly?
+A. Design for visibility and visual feedback
+B. Design for job satisfaction
+C. Design for spatial compatibility
+D. Design for tactile and auditory feedback
+Answer: C
+
+336. In the context of a maintenance task on large equipment, what are the effects of changing the access opening size that needs to be reached through on the time needed to loosen a bolt with a wrench?
+A. Time depends on the grip type
+B. Time decreases
+C. Time depends on operator expertise
+D. Time increases
+E. Time decreases up to a point
+Answer: E
+
+337. What does MTM stand for in the context of assembly analysis?
+A. Manufacturing Technique Management
+B. Manual Task Measurement
+C. Motion Time Measurement
+D. Motion Time Management
+Answer: C
+Explanation: Textbook review (qualified): C matches Chapter 17 terminology. Chapter 17 calls it “motion time measurement,” so C matches this source. Chapter 6 uses the standard expansion “methods time measurement.”
+
+338. The Ajiro recumbent cycle discussed in class has a frame manufactured of:
+A. Aluminium tubing
+B. Bamboo
+C. Carbon fibre sheet
+D. Mild steel
+Answer: B
+
+339. How can labeling and color coding be beneficial in equipment design for maintenance?
+A. They enhance operator comfort and convenience
+B. They increase manufacturing costs
+C. They improve product aesthetics
+D. They reduce equipment complexity
+Answer: D
+Explanation: Textbook review (qualified): D only as perceived/information complexity. Labels and colours help locate components and understand functional relations. They do not remove physical components or inherently reduce structural complexity.
+
+340. From the list below, identify all design objectives that can support a “Design for Job Satisfaction” objective in a manufacturing facility design project. (select all that apply)
+A. Use and develop employees’ skills
+B. Provide opportunities for learning
+C. Support collaboration and communication
+D. Remove workers’ autonomy
+E. Avoid employee feedback
+Answer: A, B, C
+
+## Chapter 18 — Accidents, Human Errors, and Safety
+
+341. How can social factors influence accident rates?
+A. They affect individual risk taking behaviors and safety practices
+B. They have no impact on accident rates
+C. They are only relevant in industrial accidents
+D. They are solely related to workplace safety regulations
+Answer: A
+
+342. Which safety program had the highest effect size according to Guastello’s review?
+A. Technological interventions
+B. Comprehensive ergonomics
+C. Personnel selection
+D. Behavior modifications
+Answer: B
+
+343. One view of accidents is that they involve unexpected physical or chemical damage. This is:
+A. The physical basis of accidents
+B. The theory of unexpectedness of accidents
+C. The chain of events view of accidents
+D. The energy exchange model of accidents
+Answer: D
+
+344. According to Reason’s error typology an error that occurs due to an error in task execution is referred to as a:
+A. Status error
+B. Knowledge based Mistake
+C. Rule Based Mistake
+D. Mode Error
+E. Memory error
+F. Slip
+Answer: F
+
+345. Accident models are essential tools for:
+A. Identifying random and unpreventable accidents
+B. Legal purposes and insurance claims
+C. Accident prevention and safety improvements
+D. Blaming individuals involved in accidents
+Answer: C
+
+346. What are physical barriers used for in machine safety?
+A. To protect workers from radiation and heat
+B. To outline the work barrier with photo cells
+C. To detect intruders using infrared sensors
+D. To prevent access to the working area
+Answer: D
+
+347. How can social factors be addressed to reduce accidents?
+A. By providing safety education and training programs
+B. By implementing stricter workplace regulations
+C. By focusing solely on technological advancements
+D. By increasing the number of safety inspections
+Answer: A
+
+348. What are the safety subsystems in a car? (check all that apply)
+A. Airbag subsystem
+B. Blind spot detection subsystem
+C. Safety is a characteristic not a sub-system
+D. Impact detection subsystem
+E. Passenger restraint subsystem #
+Answer: E
+Explanation: Textbook review (course interpretation needed): A, B, D, E under ordinary subsystem terminology. Airbags, restraints, impact detection and blind-spot detection are safety-related subsystems in ordinary usage. A course may reserve “safety” for a characteristic; Helander does not resolve that convention. E-only is not a complete ordinary-language selection.
+
+349. In Ramsey's information processing model of accidents, what is the sequence of steps that must occur for an individual to avoid an accident?
+A. hazard perception, understanding the hazard, decision, and ability to act
+B. hazard perception, decision to avoid, avoidance action, chance
+C. hazard perception, hazard recognition, action to avoid, chance
+D. hazard recognition, decision to avoid, ability to avoid, chance
+Answer: A
+
+350. According to Reason's error typology, an error that is related to the users' recall of system status in a given situation is referred to as a:
+A. Rule based mistake
+B. Slip
+C. Memory error
+D. Status error
+E. Knowledge based mistake
+F. Mode error
+Answer: C
+
+351. According to reason’s error typology, an error that is based on an incorrect interpretation of a situation is referred to as a:
+A. Mode error
+B. Slip
+C. Rule-based mistake
+D. Memory error
+E. Knowledge-based mistake
+F. Mistake (general classification)
+Answer: F
+Explanation: The study bank marks this answer as provisional.
+
+352. An Interaction Error occurs when:
+A. An internal machine part breaks without user interaction
+B. A user cannot understand or use the product as intended
+C. The product meets all usability objectives
+D. A component is expensive but functions as designed
+Answer: B
+Explanation: The study bank marks this answer as provisional.
+
+## Quiz 4 additions
+
+353. The ability of an instrument to measure in very small increments (e.g. milligrams instead of grams) is an indication of:
+A. Validity
+B. Reliability
+C. Face validity
+D. Precision
+E. Accuracy
+F. Content Validity
+Answer: D
+Explanation: Best available quiz option. Strictly, the smallest distinguishable increment is resolution; Helander discusses sensitivity but does not explicitly define this example as precision. Not an exact textbook verification.
+
+354. What would the noise level be in a quiet home?
+A. 250 Hz
+B. 2 kHz
+C. 40 dBA
+D. 10 dBA
+E. 500 Hz
+F. 90 dBA
+Answer: C
+Explanation: The textbook gives 42 dBA. 40 dBA is the closest offered approximation. Retained because the original Ch. 13 Q10 has a different option set.
+
+355. Problems associated with poor posture include: (Choose all that apply)
+A. Increased tissue loads
+B. Less fatigue
+C. Reduced strength
+D. More errors
+E. Increased tissue load tolerance
+Answer: A, C, D
+Explanation: Reduced available strength is an application of posture-dependent biomechanics; poor posture does not increase tissue tolerance.
+
+356. The figure above from Miles and Swift (1998) shows that:
+A. Changes are easier to make in the concept stage compared to the implementation stage.
+B. Requirements are impossible to change.
+C. Saving changes until the implementation stage is easiest and most cost effective.
+D. It is better to spend more of the money in the manufacture stage.
+Answer: A
+Explanation: The figure itself is from the quiz; it was not located in Helander. Retained with its actual figure and original distractors, unlike Course Q43.
+
+357. From the list below, identify all design objectives that can support a “Design for Job Satisfaction” objective in a manufacturing facility design project. (Select all that apply)
+A. Allow for overtime
+B. Use employee skills
+C. Foster employee learning
+D. Collaboration at work
+E. Increase Pay
+F. Downsize staff
+G. Communication possibilities
+Answer: B, C, D, G
+Explanation: These are the engineering/job-design objectives described in this section. Pay can affect satisfaction more generally, but is not one of the manufacturing-design objectives in this passage.
+
+358. In CAD drawings, off-the-shelf parts must be:
+A. specified only in the Bill of Materials
+B. specified in the Bill of Materials, and shown only in the assembly drawing
+C. specified in the Bill of Materials, and shown with part drawings and in the assembly drawing
+D. shown both with part drawings and in the assembly drawing
+Answer: B
+Explanation: Consistent with the existing Course Q52 answer. This is a course drawing convention, not a textbook-confirmed rule.
+
+359. In this course, the Cambridge Exclusion Calculator can be used during (check all that apply):
+A. the Ideation stage
+B. the Critique stage
+C. the Propose stage
+D. the Study stage
+E. the Refinement stage
+Answer: B
+Explanation: Ch. 8 Q3 records Critique only, but this screenshot explicitly permits multiple answers. The supplied materials do not establish whether Study, Propose, Ideation or Refinement are also accepted. The full correct selection cannot be certified without the lecture/key. Retained as a distinct multi-select version.
+
+360. When you determine the layout of controls you are also determining the users’… [BLANK]. (Choose all that apply)
+A. Perceptual capability
+B. Mental demands
+C. Posture
+D. Costs
+E. Comfort
+F. Fit and reach
+Answer: B, C, E, F
+Explanation: Mental demands is included because spatial organization affects information processing and mental models. The narrower old Ch. 6 Q18 lists only physical effects among its available choices. Layout changes perceptual demands, not the person’s inherent perceptual capability. Course marking may use a narrower interpretation.
+
+361. Musculoskeletal Disorders are a serious and expensive problem for business. These disorders are caused by: (Select all that apply)
+A. Repetitiveness of the task
+B. Experience
+C. Attitude to safety work
+D. Posture needed to reach the control
+E. Force required to control the design
+F. Training
+Answer: A, D, E
+Explanation: These are the direct physical exposures. Helander also lists lack of experience as a possible contributor; “Experience” or “Training” alone does not specify a harmful exposure. This selection is the best fit to the wording, not an official quiz key.
+
+362. When considering the design of controls for a product, what is the sequence of consideration that should be applied? Specify the sequence of the aspects you must consider below Pick the correct order.
+A. The Task(s) in the scenario → The Scenario → Needs and requirements for the control → The persona
+B. The persona → The Scenario → The Task(s) in the scenario → Needs and requirements for the control
+C. Needs and requirements for the control → The Task(s) in the scenario → The persona → The Scenario
+D. Needs and requirements for the control → The persona → The Task(s) in the scenario → The Scenario
+Answer: B
+Explanation: The exact named four-step course sequence is not stated in Helander. Retained as the original ordering task rather than the old rewritten multiple-choice version.
+
+363. What value does a Persona provide to the design process:
+A. They provide a unique view into how someone would use the design
+B. They provide a uniform view of how the design would work
+C. They tick a box for human factors so the design can be approved
+D. They are all fully capable people like me, so I learn how I would use the design
+Answer: A
+Explanation: Helander supports understanding different users and their mental models, but does not supply this course-specific Persona definition.
+
+364. What are some of the methods used to improve workplace safety in behavioral safety programs?
+A. Infrared sensors and photoelectric beams
+B. Participation, group consensus, and feedback
+C. Chains and posts
+D. Fencing and guard rails
+Answer: B
+
+365. Accident models help identify:
+A. General accident trends and patterns across different settings
+B. The most frequent accident causes in a specific industry
+C. Accidents that are unrelated to human factors
+D. Individual accidents and their unique circumstances
+Answer: A
+Explanation: Models provide general explanatory patterns; statistics are needed to rank frequent causes. However, Helander also applies models to individual accident circumstances, so D is not categorically false. The textbook does not make this exact single-answer distinction.
+
+366. Detailed design is used to:
+A. Decide how to fit the parts into a box for shipping to save money on shipping costs
+B. Decide what material the design will be made of so the material can be ordered in bulk
+C. Turn a rough idea of how the parts will fit together into a full design roadmap
+D. Save money on the design by not needing another loop of the design process
+Answer: C
+Explanation: C is the broadest appropriate description. The supplied textbook does not define detailed design using “full design roadmap.”
+
+367. When people consider risk of injury or death from different activities they tend to:
+A. be less accepting of risks from recreational activities than occupational ones
+B. be more accepting of risks from recreational activities than occupational or public domain activities
+C. be more accepting of occupational risks than those from public domains
+D. be more accepting of risks from recreational activities than occupational ones
+Answer: B
+Explanation: B is the most complete answer. D is a narrower true statement, so these options overlap. The screenshot uses single-choice controls.
+
+368. Social and developmental factors in accident statistics emphasize the importance of:
+A. Ignoring personal characteristics in accident prevention
+B. Addressing individual behaviors and age-related risks
+C. Using advanced technology to prevent accidents
+D. Focusing solely on workplace safety regulations
+Answer: B
+Explanation: The chapter also emphasizes infrastructure, social conditions, legislation and exposure. B is a partial summary, not a justification for blaming individuals. The study bank marks this answer as best available option.
+
+369. According to Helander, what is the sequence of steps in anthropometric design? Pick the correct order.
+A. Characterize the user population → Choose percentiles to be accommodated → Ensure the small can reach and the tall fit → Find corresponding anthropometric data → Build a mock-up to test the design
+B. Ensure the small can reach and the tall fit → Choose percentiles to be accommodated → Build a mock-up to test the design → Find corresponding anthropometric data → Characterize the user population
+C. Choose percentiles to be accommodated → Ensure the small can reach and the tall fit → Characterize the user population → Build a mock-up to test the design → Find corresponding anthropometric data
+D. Choose percentiles to be accommodated → Ensure the small can reach and the tall fit → Find corresponding anthropometric data → Build a mock-up to test the design → Characterize the user population
+Answer: A
+Explanation: This follows the textbook’s explicit numbered procedure. Preliminary availability of population data is considered in step 1; finding the corresponding workstation measures is step 4. The old Ch. 8 Q11 simplifies the order differently.
+
+370. Strategies for “Design for Manufacture” as noted by Helander in his book include: (Select all that apply)
+A. Have diagnostic points
+B. Minimize # of components
+C. Provide performance feedback
+D. Minimize # of fasteners
+E. Select less expensive materials
+F. Avoid small parts / washers
+G. Use a base part as foundation and fixture
+H. Use lasting components
+Answer: B, D, F, G, H
+Explanation: This answer uses the product-design-for-manufacture list in §17.3. Performance feedback is separately supported under human assembly/job satisfaction (§17.6), so C is also defensible if “Design for Manufacture” is used broadly for all of Chapter 17. Diagnostic points belong to maintainability/testability. Less-expensive materials alone is not the stated criterion.
+
+371. What are tools good for?
+A. Making tasks possible
+B. Making tasks safe
+C. All of these options
+D. Making tasks easier
+Answer: C
+Explanation: This refers to properly chosen and designed tools; a tool is not automatically safe. Retained because Course Q41 uses different choices.
+
+372. What is the problem with blaming the driver for a lift truck accident in a warehouse?
+A. All of the above
+B. It may miss warehouse design factors contributing to the accident
+C. It won’t stop a reoccurrence of the accident
+D. It misses possible organizational contributors to the accident
+Answer: A
+Explanation: The lesson is that blaming alone does not remove contributing system hazards. It is not a claim that recurrence is inevitable.
+
+373. Anthropometric data are usually… (Choose all that apply)
+A. Normally distributed.
+B. Not the same between countries.
+C. Without genetic differences.
+D. Irrelevant when it comes to design.
+Answer: A, B
+
+374. Which of the following is NOT one of the building blocks of behavioral safety?
+A. Robot safety standards compliance
+B. Participation by workers and management
+C. Use of members in the group to establish a list of safety critical behaviors
+D. Collection of statistics on SCBs
+Answer: A
+
+375. In the context of social and developmental factors, which age group is often associated with higher accident rates?
+A. Young children (0–5 years)
+B. Older adults (65+ years)
+C. Teenagers (13–19 years)
+D. Middle-aged adults (30–50 years)
+Answer: C
+Explanation: The textbook discusses young/inexperienced drivers, but also identifies children and retirees in home accidents. No activity or exposure basis is specified here, and Helander does not establish a universal ranking of these four age bands. Treat this as unresolved without the course key.
+
+376. Which structure matches this description: "Focuses light onto the back of the eye"?
+A. Retina
+B. Lens
+C. Cones
+D. Rods
+E. Optic nerve
+Answer: B
+
+377. Which structure matches this description: "High sensitivity, monochrome light detection"?
+A. Retina
+B. Lens
+C. Cones
+D. Rods
+E. Optic nerve
+Answer: D
+
+378. Which structure matches this description: "Light sensing layer lining the eye"?
+A. Retina
+B. Lens
+C. Cones
+D. Rods
+E. Optic nerve
+Answer: A
+
+379. Which structure matches this description: "High resolution, colour light detection"?
+A. Retina
+B. Lens
+C. Cones
+D. Rods
+E. Optic nerve
+Answer: C
+
+380. Which structure matches this description: "Visual signal transmission"?
+A. Retina
+B. Lens
+C. Cones
+D. Rods
+E. Optic nerve
+Answer: E
+
+381. Which method matches this description: "Systematic observation of users as they interact with the design"?
+A. Heuristic evaluation
+B. Cognitive walkthrough
+C. Usability study
+D. Think-aloud protocol
+E. Interview
+Answer: C
+Explanation: Two screenshots are consecutive views of one matching question. They have been joined into one item. Retained as the original matching task, distinct from the rewritten MC versions in Ch. 7 Q15/Q24.
+
+382. Which method matches this description: "Gathering of information from users with verbal questions"?
+A. Heuristic evaluation
+B. Cognitive walkthrough
+C. Usability study
+D. Think-aloud protocol
+E. Interview
+Answer: E
+Explanation: Two screenshots are consecutive views of one matching question. They have been joined into one item. Retained as the original matching task, distinct from the rewritten MC versions in Ch. 7 Q15/Q24.
+
+383. Which method matches this description: "A checklist of ‘rules’ used by the analyst"?
+A. Heuristic evaluation
+B. Cognitive walkthrough
+C. Usability study
+D. Think-aloud protocol
+E. Interview
+Answer: A
+Explanation: Two screenshots are consecutive views of one matching question. They have been joined into one item. Retained as the original matching task, distinct from the rewritten MC versions in Ch. 7 Q15/Q24.
+
+384. Which method matches this description: "Having users explain all of their thoughts and actions as they try to use the design"?
+A. Heuristic evaluation
+B. Cognitive walkthrough
+C. Usability study
+D. Think-aloud protocol
+E. Interview
+Answer: D
+Explanation: Two screenshots are consecutive views of one matching question. They have been joined into one item. Retained as the original matching task, distinct from the rewritten MC versions in Ch. 7 Q15/Q24.
+
+385. Which method matches this description: "A hypothetical run through of every step of use done by the analyst"?
+A. Heuristic evaluation
+B. Cognitive walkthrough
+C. Usability study
+D. Think-aloud protocol
+E. Interview
+Answer: B
+Explanation: Two screenshots are consecutive views of one matching question. They have been joined into one item. Retained as the original matching task, distinct from the rewritten MC versions in Ch. 7 Q15/Q24.
+
+</script>
+<div id="app"></div>
+<!-- ===== LEADERBOARD SETUP (only needed outside Claude) =====
+     Replace the values below with the firebaseConfig values from your Firebase project.
+     Leave it as-is to run without a leaderboard. -->
+<script>
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCQcWzuf_daPjGhzjjWCqdp1c1fZgAHPdY",
+  authDomain: "mec325finalexam.firebaseapp.com",
+  projectId: "mec325finalexam",
+  storageBucket: "mec325finalexam.firebasestorage.app",
+  messagingSenderId: "987699372074",
+  appId: "1:987699372074:web:8fd0313879e39b1c28e353"
+};
+</script>
+<canvas id="fx"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('xd:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('xd:'+k,JSON.stringify(v))}catch(e){}}};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const L='ABCDEFGHIJ';
+const LOGO='<svg viewBox="0 0 40 40"><rect x="9" y="4" width="24" height="30" rx="5" fill="#ffd23f" transform="rotate(10 21 19)"/><rect x="6" y="7" width="24" height="30" rx="5" fill="#fff"/><path d="M12 22l5 5 9-11" fill="none" stroke="#2f45ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const FLAME='<svg viewBox="0 0 24 24"><path d="M12 1.5c.8 3.6 5.8 6.2 5.8 12.1A5.8 5.8 0 0 1 6.2 14c0-2.3 1.1-4 2.3-5.1.1 2 1 3.4 2.4 3.6-.5-3.9.1-7.4 1.1-11z"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const XS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CHEER=['Nailed it!','Brilliant!','Exactly right.','Sharp!','Textbook.','Big brain move.','Too easy?','Clean.','You know this.','Spot on!'];
+const HOT=['On fire!','Unstoppable!','Locked in.','Heating up!'];
+const NUDGE=['Not quite. Now it will stick.','Close. Check the highlighted answer.','Good miss: that is how you learn it.','Shake it off. Next one is yours.'];
+const rnd=a=>a[Math.random()*a.length|0];
+const QEL=document.getElementById('qs');
+let set=Object.assign({shufQ:true,shufO:false,instant:true,sound:true,count:0},store.get('set',{}));
+let bank=null,S=null;
+let db=null,usr=null,me=null,canWrite=null,writeBlocked=false,board=[],boardState='loading',names={},nick=store.get('nick',''),editing=false;
+
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- parser ---------- */
+function parse(text){
+  const lines=text.replace(/\r/g,'').replace(/\t/g,' ').split('\n');
+  const reQ=/^(?:q(?:uestion)?\s*)?#?\s*(\d{1,4})\s*[\.\):\-]\s*(.*)$/i;
+  const reO=/^(\*)?\s*[\(\[]?([a-j])\s*[\)\.\]:]\s*(.*)$/i;
+  const reA=/^(?:correct\s+answers?|answers?|ans|key|correct)\s*[:\-=]\s*(.*)$/i;
+  const reE=/^(?:explanation|rationale|reason|why)\s*[:\-]\s*(.*)$/i;
+  const reMark=/\s*(\*|\(correct\)|\[correct\]|✓|✔|\(x\))\s*$/i;
+  const raw=[];let cur=null,kind=null,blank=true,sec='';
+  const start=t=>{cur={q:t,opts:[],marks:[],ans:'',exp:'',sec};raw.push(cur);kind='q'};
+  for(const r of lines){
+    const line=r.trim();
+    if(!line){blank=true;continue}
+    let m;
+    if(m=line.match(/^##\s+(.+)$/)){sec=m[1].trim();cur=null;kind=null;blank=true;continue}
+    if(cur&&(m=line.match(reA))){cur.ans+=' '+m[1];kind='a'}
+    else if(cur&&(m=line.match(reE))){cur.exp=m[1];kind='e'}
+    else if((m=line.match(reQ))&&m[2]){start(m[2])}
+    else if(cur&&(m=line.match(reO))&&L.indexOf(m[2].toUpperCase())===cur.opts.length&&(kind==='q'||kind==='o')){
+      let t=m[3],mk=!!m[1];
+      if(reMark.test(t)){mk=true;t=t.replace(reMark,'')}
+      cur.opts.push(t.trim());cur.marks.push(mk);kind='o';
+    }
+    else if(!cur)start(line);
+    else if(kind==='q'&&!cur.opts.length)cur.q+='\n'+line;
+    else if(kind==='e')cur.exp+=' '+line;
+    else if(kind==='o'&&!blank)cur.opts[cur.opts.length-1]+=' '+line;
+    else start(line);
+    blank=false;
+  }
+  const qs=[],skipped=[];
+  for(const q of raw){
+    const ans=new Set();q.marks.forEach((m,i)=>m&&ans.add(i));
+    const a=q.ans.trim();
+    if(a){
+      const up=a.toUpperCase().replace(/\bAND\b|&/g,' ');
+      let m;
+      if(/^[\sA-J,;\/\.\)\(]+$/.test(up)&&/[A-J]/.test(up)&&!/[A-J]{2,}\s+[A-J]{2,}/.test(up)){for(const c of up.replace(/[^A-J]/g,''))ans.add(L.indexOf(c))}
+      else if(m=up.match(/^([A-J])(?:[\.\):\s]|$)/))ans.add(L.indexOf(m[1]));
+      else{const parts=a.split(/[,;]/).map(s=>s.trim().toLowerCase());q.opts.forEach((o,i)=>{if(parts.includes(o.toLowerCase())||o.toLowerCase()===a.toLowerCase())ans.add(i)})}
+    }
+    const list=[...ans].filter(i=>i>=0&&i<q.opts.length).sort();
+    if(q.opts.length<2||!list.length){skipped.push(q.q.split('\n')[0]);continue}
+    const multi=list.length>1||/select all|all that apply|choose (all|two|three|2|3)|select (two|three|2|3)|more than one/i.test(q.q);
+    qs.push({q:q.q.trim(),opts:q.opts,ans:list,exp:q.exp.trim(),multi,sec:q.sec});
+  }
+  return{qs,skipped};
+}
+
+function loadBank(text,name){const r=parse(text);bank={name,key:hash(text),qs:r.qs,skipped:r.skipped,secs:[...new Set(r.qs.map(q=>q.sec).filter(Boolean))]}}
+const shortSec=s=>{const m=String(s).match(/^Chapter (\d+)/);return m?'Ch '+m[1]:/^Course/i.test(s)?'Course methods':/^Quiz 4/i.test(s)?'Quiz 4 additions':String(s).slice(0,20)};
+const selSecs=()=>(set.secs||[]).filter(x=>bank.secs.includes(x));
+const pool=()=>{const sel=selSecs();return bank.qs.map((q,i)=>i).filter(i=>!sel.length||sel.includes(bank.qs[i].sec))};
+const missed=()=>bank?store.get('miss:'+bank.key,[]).filter(i=>i<bank.qs.length):[];
+
+/* ---------- shared leaderboard ---------- */
+const ranked=()=>board.slice().sort((a,b)=>b.correct-a.correct||a.answered-b.answered);
+const rankOf=(id,rows)=>{const i=rows.findIndex(r=>r.id===id);return i<0?null:i+1};
+const dname=r=>(r.nick&&r.nick.trim())||names[r.id]||'Player';
+const myName=()=>nick.trim()||names[me]||'';
+const hue=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))%360;return h};
+const canPost=()=>!!(db&&me&&canWrite!==false&&!writeBlocked);
+function ago(iso){const t=Date.parse(iso);if(!t)return'';const s=(Date.now()-t)/1000;return s<90?'just now':s<3600?Math.round(s/60)+'m ago':s<86400?Math.round(s/3600)+'h ago':Math.round(s/86400)+'d ago'}
+function clean(d){const x=d.data()||{};return{id:d.id,nick:typeof x.nick==='string'?x.nick.slice(0,24):'',xp:Math.max(0,+x.xp||0),answered:Math.max(0,+x.answered||0),correct:Math.max(0,+x.correct||0),rounds:Math.max(0,+x.rounds||0),best:+x.best||0,bestStreak:Math.max(0,+x.bestStreak||0),last:typeof x.last==='string'?x.last:''}}
+async function resolveNames(){
+  if(!usr||!usr.profiles)return;
+  const ids=[...new Set(board.map(r=>r.id).concat(me?[me]:[]))].filter(id=>!(id in names));if(!ids.length)return;
+  try{const ps=await usr.profiles(ids);let ch=false;for(const id of ids){names[id]=(ps&&ps[id]&&ps[id].name)||'';ch=true}if(ch)refreshBoard()}catch(e){}
+}
+const FB=window.FIREBASE_CONFIG||null,FB_ON=!!(FB&&FB.apiKey&&!/PASTE/i.test(FB.apiKey));
+let backend='none',offMsg='The leaderboard isn\'t connected yet. Practice still works without it.';
+function loadJS(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(e)})}
+async function startFirebase(){
+  const b='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadJS(b+'firebase-app-compat.js');await Promise.all([loadJS(b+'firebase-auth-compat.js'),loadJS(b+'firebase-firestore-compat.js')]);
+  if(!firebase.apps.length)firebase.initializeApp(FB);
+  const c=await firebase.auth().signInAnonymously();
+  me=c.user.uid;canWrite=true;db=firebase.firestore();backend='firebase';
+}
+(async()=>{
+  if(window.claude&&claude.use){
+    try{[db,usr]=await Promise.all([claude.use('db'),claude.use('user')])}catch(e){db=null}
+    offMsg='Open this page signed in to Claude to see the leaderboard. Practice still works without it.';
+    if(db){backend='claude';try{me=usr?await usr.id():null}catch(e){me=null}try{canWrite=usr&&usr.can?await usr.can('data.write'):null}catch(e){canWrite=null}resolveNames()}
+  }else if(FB_ON){
+    try{await startFirebase()}catch(e){
+      console.warn('Leaderboard setup problem:',e);db=null;
+      const c=String(e&&e.code||'');
+      offMsg=/operation-not-allowed|admin-restricted/.test(c)?'Leaderboard setup isn\'t finished: turn on Anonymous sign-in in Firebase (Authentication › Sign-in method).'
+        :/api-key|invalid/.test(c)?'Leaderboard setup problem: the Firebase settings in this page look wrong.'
+        :'The leaderboard can\'t be reached right now. Practice still works.';
+    }
+  }
+  if(!db){boardState='off';refreshBoard();return}
+  const t=setTimeout(()=>{if(boardState==='loading'){boardState='slow';refreshBoard()}},10000);
+  try{
+    db.collection('scores').onSnapshot(snap=>{
+      board=snap.docs.filter(d=>d.exists).map(clean);
+      if(!snap.metadata.fromCache)clearTimeout(t);
+      boardState='ok';
+      const mine=board.find(r=>r.id===me);if(mine&&mine.nick&&!nick){nick=mine.nick;store.set('nick',nick)}
+      refreshBoard();resolveNames();
+    },e=>{clearTimeout(t);console.warn('Leaderboard read problem:',e);
+      if(e&&e.code==='permission-denied')offMsg='Leaderboard setup isn\'t finished: publish the Firestore security rules.';
+      boardState=board.length?'ok':(e&&e.code==='permission-denied'?'off':'err');refreshBoard()});
+  }catch(e){clearTimeout(t);boardState='err';refreshBoard()}
+})();
+function boardRows(limit){
+  if(boardState==='off')return`<p class="lbmsg">${esc(offMsg)}</p>`;
+  if(boardState==='loading')return`<p class="lbmsg"><span class="dots"><i></i><i></i><i></i></span> Loading scores…</p>`;
+  if(boardState==='err')return`<p class="lbmsg">The leaderboard can't be reached right now. Practice still works.</p>`;
+  if(boardState==='slow'&&!board.length)return`<p class="lbmsg">Still trying to reach the leaderboard…</p>`;
+  const rows=ranked();
+  if(!rows.length)return`<p class="lbmsg">No scores yet. Finish a round to claim the top spot.</p>`;
+  let shown=limit?rows.slice(0,limit):rows;
+  const mr=rankOf(me,rows);if(limit&&mr>limit)shown=shown.concat([rows[mr-1]]);
+  return`<ol class="lb">${shown.map((r,i)=>{const k=rows.indexOf(r)+1,nm=dname(r);
+    return`<li class="${r.id===me?'me':''} ${k<=3?'t'+k:''}" style="--i:${i}"><span class="rk">${k}</span><span class="av" style="--h:${hue(r.id)}">${esc(nm.charAt(0).toUpperCase())}</span><span class="nm"><b>${esc(nm)}${r.id===me?'<em>you</em>':''}</b><small>${r.answered.toLocaleString()} answered${r.last?' · '+ago(r.last):''}</small></span><span class="stk" title="Best streak">${FLAME}<b>${r.bestStreak}</b><small>best streak</small></span><span class="sc">${r.correct.toLocaleString()}<small>right</small></span></li>`}).join('')}</ol>`;
+}
+function renderLB(){const el=$('#lb');if(el)el.innerHTML=boardRows($('.res')?5:0)}
+function renderPlayer(){
+  const el=$('#player');if(!el)return;
+  if(boardState==='off'){el.innerHTML=`<div class="pl"><span class="av big" style="--h:230">?</span><div class="nm"><b>Practising solo</b><small>${esc(offMsg)}</small></div></div>`;return}
+  const mine=board.find(r=>r.id===me),nm=myName(),rk=mine?rankOf(me,ranked()):null;
+  const need=!nm&&!editing&&canPost();
+  el.innerHTML=editing||need?`<form class="nickf" id="nickF"><label for="nick">${need?'Pick a name for the leaderboard':'Your leaderboard name'}</label><div class="row"><input id="nick" maxlength="24" autocomplete="nickname" value="${esc(nick)}" placeholder="e.g. Sam"><button class="btn primary" type="submit">Save</button></div></form>`
+  :`<div class="pl"><span class="av big" style="--h:${hue(me||'x')}">${esc((nm||'?').charAt(0).toUpperCase())}</span><div class="nm"><b>${esc(nm||'Player')}</b><small>${mine?`${mine.correct.toLocaleString()} right out of ${mine.answered.toLocaleString()} · best streak ${mine.bestStreak} in a row`:'Finish a round to get on the board'}</small></div>${rk?`<span class="rkchip">#${rk}</span>`:''}<button class="lnk" id="nickE">Edit</button></div>
+   ${!canPost()?`<p class="note">${backend==='claude'?"You can see the leaderboard, but your scores can't be posted from this account. Ask the person who shared this page to invite you as an Editor.":"Your scores couldn't be posted to the leaderboard."}</p>`:''}`;
+  const f=$('#nickF');
+  if(f){f.onsubmit=async e=>{e.preventDefault();const v=$('#nick').value.trim().slice(0,24);if(!v)return;nick=v;store.set('nick',nick);editing=false;tone([660,880],.08);
+    const mine=board.find(r=>r.id===me);if(mine&&canPost()){try{await db.collection('scores').doc(me).update({nick})}catch(err){}}renderPlayer();renderLB()};
+    if(editing)setTimeout(()=>$('#nick').focus(),30)}
+  const ed=$('#nickE');if(ed)ed.onclick=()=>{editing=true;renderPlayer()};
+}
+function refreshBoard(){if($('#nick')&&document.activeElement===$('#nick')){renderLB();return}renderPlayer();renderLB()}
+async function submitScore(log,xp,streak){
+  if(!canPost())return null;
+  const before=rankOf(me,ranked()),mine=board.find(r=>r.id===me)||{},n=log.length,c=log.filter(l=>l.ok).length;
+  const doc={nick:nick.trim().slice(0,24),xp:(mine.xp||0)+xp,answered:(mine.answered||0)+n,correct:(mine.correct||0)+c,rounds:(mine.rounds||0)+1,
+    best:n>=10?Math.max(mine.best||0,Math.round(c/n*100)):(mine.best||0),bestStreak:Math.max(mine.bestStreak||0,streak),last:new Date().toISOString()};
+  try{await db.collection('scores').doc(me).set(doc)}
+  catch(e){console.warn('Score not saved:',e);if(e&&(e.code==='invalid_argument'||e.code==='permission-denied'))writeBlocked=true;return{err:true}}
+  const rows=board.filter(r=>r.id!==me).concat([Object.assign({id:me},doc)]).sort((a,b)=>b.correct-a.correct||a.answered-b.answered);
+  const after=rankOf(me,rows);
+  return{before,after,total:rows.length,ahead:after>1?rows[after-2]:null,correct:doc.correct,streakRecord:streak>(mine.bestStreak||0)&&streak>=2?streak:0};
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  S=null;editing=false;
+  const n=bank.qs.length,mu=bank.qs.filter(q=>q.multi).length,ms=missed(),best=store.get('best:'+bank.key,null);
+  const counts=[10,25,50].filter(c=>c<n),curC=set.count&&set.count<n?set.count:0;
+  const tg=(k,t)=>`<label class="tg"><input type="checkbox" data-k="${k}" ${set[k]?'checked':''}><span class="sw"></span>${t}</label>`;
+  app.innerHTML=`<header class="hero"><div class="wrap">
+    <div class="brand">${LOGO}<span>Exam Drill</span></div>
+    <h1>${esc(bank.name)}</h1>
+    <p>${n} questions${bank.secs.length>1?` across ${bank.secs.length} sections`:''}. Practise together and climb the leaderboard: every right answer counts.</p>
+  </div></header>
+  <main class="wrap">
+    <div class="panel view" id="player"></div>
+    <div class="panel bank view">
+      <div class="mix" style="margin-top:0"><span class="pill">${n-mu} single choice</span><span class="pill y">${mu} multi-select</span>${best!=null?`<span class="pill">Your best ${best}%</span>`:''}</div>
+      ${bank.secs.length>1?`<div class="lbl">Chapters</div><div class="chips" id="secs"><button data-s="" class="${selSecs().length?'':'on'}">All</button>${bank.secs.map(x=>`<button data-s="${esc(x)}" title="${esc(x)}" class="${selSecs().includes(x)?'on':''}">${esc(shortSec(x))}<small>${bank.qs.filter(q=>q.sec===x).length}</small></button>`).join('')}</div>`:''}
+      <div class="lbl">Settings</div>
+      <div class="tgs">${tg('shufQ','Shuffle question order')}${tg('shufO','Shuffle answer choices')}${tg('instant','Tap once to answer single-choice')}${tg('sound','Sound effects')}</div>
+      ${counts.length?`<div class="lbl">Questions per round</div><div class="seg">${counts.map(c=>`<button data-c="${c}" class="${curC===c?'on':''}">${c}</button>`).join('')}<button data-c="0" class="${curC===0?'on':''}">All ${n}</button></div>`:'<div style="height:16px"></div>'}
+      <div class="stack2"><button class="btn primary big" id="go">Start practice · ${pool().length} questions</button>
+      ${ms.length?`<button class="btn alt big" id="goMiss">Drill my ${ms.length} missed</button>`:''}</div>
+    </div>
+    <div class="panel view">
+      <div class="lbh"><h2>Leaderboard</h2><span class="live"><i></i>Live</span></div>
+      <div id="lb"></div>
+      <p class="note">Ranked by total questions answered correctly, across every round you play.</p>
+    </div>
+  </main>`;
+  $$('.tg input[data-k]').forEach(i=>i.onchange=()=>{set[i.dataset.k]=i.checked;store.set('set',set);if(i.checked&&i.dataset.k==='sound')tone([660,880],.1)});
+  $$('.seg button[data-c]').forEach(b=>b.onclick=()=>{set.count=+b.dataset.c;store.set('set',set);$$('.seg button[data-c]').forEach(x=>x.classList.toggle('on',x===b));tone([700],.06,'triangle')});
+  $$('#secs button').forEach(b=>b.onclick=()=>{const v=b.dataset.s;let sel=selSecs();
+    if(!v)sel=[];else sel=sel.includes(v)?sel.filter(x=>x!==v):sel.concat([v]);
+    set.secs=sel;store.set('set',set);$$('#secs button').forEach(x=>x.classList.toggle('on',x.dataset.s?sel.includes(x.dataset.s):!sel.length));
+    $('#go').textContent='Start practice · '+pool().length+' questions';tone([sel.includes(v)?760:620],.05,'triangle')});
+  $('#go').onclick=()=>start(pool());
+  const m=$('#goMiss');if(m)m.onclick=()=>start(missed(),true);
+  renderPlayer();renderLB();
+}
+
+/* ---------- quiz ---------- */
+function start(idx,all){
+  let order=set.shufQ?shuffle(idx):idx.slice();
+  if(!all&&set.count&&order.length>set.count)order=order.slice(0,set.count);
+  S={order,i:0,log:[],streak:0,best:0,xp:0,t0:Date.now(),picked:new Set(),done:false,perm:[]};
+  scrollTo(0,0);renderQ();
+}
+const cur=()=>bank.qs[S.order[S.i]];
+function renderQ(){
+  const q=cur(),base=q.opts.map((_,i)=>i);
+  S.perm=set.shufO?shuffle(base):base;S.picked=new Set();S.done=false;
+  const single=!q.multi&&set.instant;
+  app.innerHTML=`<div class="quiz">
+  <div class="qtop"><div class="wrap2">
+    <button class="x" id="quit" aria-label="End session">${XS}</button>
+    <div class="bar" aria-label="Progress"><i style="width:${S.i/S.order.length*100}%"></i></div>
+    <div class="streak ${S.streak?'on':''}" id="streak" title="Streak">${FLAME}<b>${S.streak}</b></div>
+  </div></div>
+  <main class="wrap2 view">
+    <div class="meta"><span>Question ${S.i+1} of ${S.order.length}</span><span class="xp" id="xp">${S.xp} XP</span></div>
+    <article class="card" id="card">
+      ${q.sec?`<span class="tag">${esc(shortSec(q.sec))}</span> `:''}<span class="tag ${q.multi?'m':''}">${q.multi?'Select all that apply':'Choose one'}</span>
+      <h2 class="qt">${esc(q.q)}</h2>
+      <div class="opts">${S.perm.map((oi,k)=>`<button class="opt ${q.multi?'multi':''}" data-o="${oi}" style="--d:${k*50}ms"><span class="key">${L[k]}</span><span class="tx">${esc(q.opts[oi])}</span><span class="mk"></span></button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+    </article>
+  </main>
+  <div class="dock"><div class="wrap2"><button class="btn primary big" id="act" disabled>${single?'Tap an answer':'Check answer'}</button><div class="hint">Keys: A–${L[q.opts.length-1]} or 1–${q.opts.length} to pick, Enter to continue</div></div></div>
+  </div>`;
+  $$('.opt').forEach(b=>b.onclick=()=>pick(b));
+  $('#act').onclick=()=>S.done?next():check();
+  $('#quit').onclick=()=>S.log.length?results():renderHome();
+}
+function pick(b){
+  if(S.done)return;
+  const q=cur(),oi=+b.dataset.o;
+  if(!q.multi){
+    S.picked=new Set([oi]);$$('.opt').forEach(x=>x.classList.toggle('sel',x===b));
+    if(set.instant){check();return}
+  }else{S.picked.has(oi)?S.picked.delete(oi):S.picked.add(oi);b.classList.toggle('sel')}
+  tone([S.picked.has(oi)?880:600],.05,'triangle',0,.04);
+  $('#act').disabled=!S.picked.size;
+}
+function check(){
+  if(S.done||!S.picked.size)return;
+  const q=cur(),ans=q.ans,qi=S.order[S.i];
+  const ok=S.picked.size===ans.length&&ans.every(a=>S.picked.has(a));
+  S.done=true;
+  let hits=0,extra=0;
+  $$('.opt').forEach(b=>{
+    const oi=+b.dataset.o,isA=ans.includes(oi),p=S.picked.has(oi),mk=b.querySelector('.mk');
+    b.disabled=true;b.classList.remove('sel');
+    if(isA&&p){b.classList.add('ok');mk.innerHTML=CHECK;hits++}
+    else if(isA){b.classList.add('miss');mk.textContent=q.multi?'Missed':'Answer'}
+    else if(p){b.classList.add('bad');mk.innerHTML=XS;extra++}
+    else b.classList.add('dim');
+  });
+  S.log.push({qi,ok,picked:[...S.picked]});
+  const ms=new Set(store.get('miss:'+bank.key,[]));ok?ms.delete(qi):ms.add(qi);store.set('miss:'+bank.key,[...ms]);
+  const fb=$('#fb'),card=$('#card'),act=$('#act'),st=$('#streak');
+  let msg;
+  if(ok){
+    S.streak++;S.best=Math.max(S.best,S.streak);
+    const gain=10+Math.min(S.streak-1,10)*2,from=S.xp;S.xp+=gain;countUp($('#xp'),from,S.xp,' XP',500);
+    msg=S.streak>=3&&Math.random()<.6?rnd(HOT):rnd(CHEER);
+    card.classList.add('pop');
+    st.classList.add('on');st.querySelector('b').textContent=S.streak;st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump');
+    const ar=act.getBoundingClientRect();floatText('+'+gain+' XP',ar.left+ar.width/2,ar.top-6);
+    const cr=card.getBoundingClientRect();
+    const combo=S.streak===3||S.streak===5||S.streak%5===0&&S.streak>0;
+    const b0=523.25*Math.pow(2,Math.min(S.streak-1,12)/12);
+    if(combo){comboBanner(S.streak+' in a row!');burst(innerWidth/2,innerHeight*.38,90,13);tone([b0,b0*1.26,b0*1.5,b0*2],.18,'sine',.07,.09);buzz([20,40,20,40,60])}
+    else{burst(cr.left+cr.width/2,Math.max(cr.top+30,80),26,8);tone([b0,b0*1.26,b0*1.5],.14,'sine',.06);buzz(18)}
+  }else{
+    const had=S.streak;S.streak=0;
+    msg=rnd(NUDGE);card.classList.add('shake');
+    if(had){st.classList.add('out');setTimeout(()=>{st.classList.remove('on','out');st.querySelector('b').textContent=0},350)}
+    tone([311,247],.2,'triangle',.11,.07);buzz([40,40,40]);
+  }
+  const part=q.multi&&!ok?` <span>You got ${hits} of ${ans.length}${extra?`, plus ${extra} wrong pick${extra>1?'s':''}`:''}.</span>`:'';
+  fb.className='fb show '+(ok?'good':'nope');
+  fb.innerHTML=`<b>${esc(msg)}</b>${part}${q.exp?`<p>${esc(q.exp)}</p>`:''}`;
+  const last=S.i===S.order.length-1;
+  act.disabled=false;act.textContent=last?'See results':'Next question';act.classList.add('go');
+  $('.bar i').style.width=((S.i+1)/S.order.length*100)+'%';
+  setTimeout(()=>{const r=fb.getBoundingClientRect();if(r.bottom>innerHeight-110)scrollBy({top:r.bottom-innerHeight+130,behavior:RM?'auto':'smooth'})},120);
+}
+function next(){S.i++;scrollTo(0,0);S.i>=S.order.length?results():renderQ()}
+
+/* ---------- results ---------- */
+function results(){
+  const n=S.log.length,c=S.log.filter(l=>l.ok).length,pct=n?Math.round(c/n*100):0;
+  const sec=Math.round((Date.now()-S.t0)/1000),time=Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
+  const wrong=S.log.filter(l=>!l.ok);
+  const prev=store.get('best:'+bank.key,null),isBest=n>=3&&(prev==null||pct>prev);
+  if(isBest)store.set('best:'+bank.key,pct);
+  const msg=pct===100?'Flawless.':pct>=90?'Exam ready.':pct>=75?'Strong run.':pct>=50?'Getting there.':'Every miss is a lesson banked.';
+  const stats=[[S.best,'Best streak'],[S.xp,'XP earned'],[time,'Time'],[missed().length,'Left to master']];
+  app.innerHTML=`<div class="res"><div class="wrap2 view">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" id="rv" cx="60" cy="60" r="52"/></svg><div class="pc"><b id="pn">0</b><span>percent</span></div></div>
+    <h1>${msg}</h1>
+    <p class="sub">${c} of ${n} correct${isBest&&prev!=null?' · new personal best':''}</p>
+    <div class="stats">${stats.map((s,i)=>`<div style="--i:${i}"><b>${esc(s[0])}</b><span>${s[1]}</span></div>`).join('')}</div>
+    <div class="rankcard" id="rankMsg"></div>
+    <div class="acts">
+      ${wrong.length?`<button class="btn primary big" id="rMiss">Retry the ${wrong.length} I missed</button>`:''}
+      <button class="btn alt big" id="rAll">New round</button>
+      <button class="btn ghost" id="rHome">Back to start</button>
+    </div>
+    ${boardState!=='off'?`<div class="panel lbmini"><div class="lbh"><h2>Leaderboard</h2><span class="live"><i></i>Live</span></div><div id="lb"></div></div>`:''}
+    ${wrong.length?`<h3>Review your misses</h3><ol class="rev">${wrong.map(l=>{const q=bank.qs[l.qi];return`<li><p class="rq">${esc(q.q)}</p><ul>${q.opts.map((o,i)=>{const a=q.ans.includes(i),p=l.picked.includes(i);return a||p?`<li class="${a?'c':'y'}">${a?'✓':'✗'} ${esc(o)}</li>`:''}).join('')}</ul>${q.exp?`<p class="ex">${esc(q.exp)}</p>`:''}</li>`}).join('')}</ol>`:''}
+  </div></div>`;
+  const rv=$('#rv');rv.style.stroke=pct>=75?'var(--ok)':pct>=50?'var(--hi)':'var(--bad)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{rv.style.strokeDashoffset=326.73*(1-pct/100)}));
+  countUp($('#pn'),0,pct,'',1400);
+  if(pct>=80){setTimeout(()=>rain(pct===100?260:150),500);tone([523,659,784,1047,1319],.22,'sine',.1,.08);buzz([30,50,30,50,80])}
+  else if(pct>=50)tone([523,659,784],.18,'sine',.1);
+  else tone([392,440,523],.18,'triangle',.12,.06);
+  const g=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+  g('#rMiss',()=>start(wrong.map(l=>l.qi),true));g('#rAll',()=>start(pool()));g('#rHome',renderHome);
+  renderLB();
+  const log=S.log,xp=S.xp,bs=S.best;S=null;
+  if(canPost()){$('#rankMsg').className='rankcard plain';$('#rankMsg').innerHTML='Saving your score…'}
+  submitScore(log,xp,bs).then(r=>{
+    const el=$('#rankMsg');if(!el||!$('.res'))return;
+    if(!r){if(boardState!=='off'&&!canPost()){el.className='rankcard plain';el.textContent='Your score was not posted to the leaderboard.'}else el.innerHTML='';return}
+    if(r.err){el.className='rankcard plain';el.textContent='Could not post your score this time. It still counts on this device.';return}
+    const ar=el.getBoundingClientRect(),up=r.before==null||r.after<r.before;
+    let h;
+    if(r.after===1&&r.total>1)h=`You're #1 of ${r.total}!<small>${r.before===1?'Still on top. Defend that spot.':'You just took the top spot.'}</small>`;
+    else if(r.before==null)h=`You're on the board at #${r.after}!<small>${r.correct.toLocaleString()} right answers so far.</small>`;
+    else if(r.after<r.before)h=`Up ${r.before-r.after} place${r.before-r.after>1?'s':''}: now #${r.after} of ${r.total}!<small>${r.ahead?`${(r.ahead.correct-r.correct+1).toLocaleString()} more right answer${r.ahead.correct-r.correct+1===1?'':'s'} to pass ${esc(dname(r.ahead))}.`:''}</small>`;
+    else h=`Holding #${r.after} of ${r.total}<small>${r.ahead?`${(r.ahead.correct-r.correct+1).toLocaleString()} more right answer${r.ahead.correct-r.correct+1===1?'':'s'} to pass ${esc(dname(r.ahead))}. One more round?`:'Keep going.'}</small>`;
+    if(r.streakRecord)h+=`<small>New personal streak record: ${r.streakRecord} in a row!</small>`;
+    el.className='rankcard'+(up||r.streakRecord?'':' plain');el.innerHTML=h;
+    if(up){burst(ar.left+ar.width/2,ar.top+ar.height/2,60,11);tone([659,784,988,1319],.16,'sine',.08,.08);buzz([20,30,20])}
+  });
+}
+
+/* ---------- effects ---------- */
+function countUp(el,a,b,suf,ms){if(!el)return;if(RM){el.textContent=b+suf;return}const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-k,3);el.textContent=Math.round(a+(b-a)*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function floatText(t,x,y){if(RM)return;const d=document.createElement('div');d.className='float';d.textContent=t;d.style.left=x+'px';d.style.top=(y-30)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1100)}
+function comboBanner(t){if(RM)return;const d=document.createElement('div');d.className='combo';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1450)}
+function buzz(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+let ac=null;
+function tone(fs,dur=.12,type='sine',gap=.07,vol=.07){
+  if(!set.sound)return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const t0=ac.currentTime+.01;
+    fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*gap;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.03)});
+  }catch(e){}
+}
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],raf=0;
+const COLS=['#2f45ff','#ffd23f','#34d17f','#ff6b70','#7d8bff','#ff9f1c','#ffffff'];
+function size(){const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}
+size();addEventListener('resize',size);
+function particle(x,y,vx,vy,f,i){return{x,y,vx,vy,f,r:Math.random()*6.28,vr:(Math.random()-.5)*.35,w:6+Math.random()*7,h:4+Math.random()*5,c:COLS[i%COLS.length],l:1,s:Math.random()<.3,ph:Math.random()*6}}
+function burst(x,y,n,pow){if(RM)return;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=pow*(.35+Math.random()*.85);P.push(particle(x,y,Math.cos(a)*v,Math.sin(a)*v-pow*.55,0,i))}run()}
+function rain(n){if(RM)return;for(let i=0;i<n;i++)P.push(particle(Math.random()*innerWidth,-20-Math.random()*innerHeight*.7,(Math.random()-.5)*2,1+Math.random()*2,1,i));run()}
+function run(){if(!raf)raf=requestAnimationFrame(step)}
+function step(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  P=P.filter(p=>p.y<innerHeight+40&&p.l>0);
+  for(const p of P){
+    if(p.f){p.vy=Math.min(p.vy+.06,3.4);p.ph+=.05;p.x+=p.vx+Math.sin(p.ph)*.9;p.l-=.0025}
+    else{p.vy+=.28;p.vx*=.985;p.x+=p.vx;p.l-=.009}
+    p.y+=p.vy;p.r+=p.vr;
+    cx.save();cx.globalAlpha=Math.max(0,Math.min(1,p.l*1.6));cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;
+    if(p.s){cx.beginPath();cx.arc(0,0,p.w/2.3,0,6.3);cx.fill()}else{cx.scale(1,Math.cos(p.r*2));cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}
+    cx.restore();
+  }
+  raf=P.length?requestAnimationFrame(step):0;
+}
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(!S||!$('.quiz')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.target.matches('textarea,input'))return;
+  const k=e.key.length===1?e.key.toUpperCase():'';
+  let i=L.indexOf(k);if(i<0&&/^[1-8]$/.test(k))i=+k-1;
+  if(k&&i>=0){const b=$$('.opt')[i];if(b){pick(b);e.preventDefault()}}
+  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){const a=$('#act');if(a&&!a.disabled){a.click();e.preventDefault()}}
+  else if(e.key==='Escape')$('#quit').click();
+});
+
+loadBank(QEL.textContent,QEL.dataset.name||'Practice set');
+renderHome();
+}
+</script>
+</body>
+</html>
